@@ -137,8 +137,12 @@ def param_sweep(
             continue
         rets = getattr(res, "returns", res)
         per = getattr(res, "periods", TRADING_DAYS)
+        turn = None
+        t = getattr(res, "turnover", None)
+        if t is not None and len(t):
+            turn = float(t.mean() * per)
         row = dict(params)
-        row.update(_summary(rets, periods=per).to_dict())
+        row.update(_summary(rets, periods=per, turnover=turn).to_dict())
         rows.append(row)
 
     out = pd.DataFrame(rows)

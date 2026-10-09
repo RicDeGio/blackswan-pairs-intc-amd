@@ -1,0 +1,31 @@
+[project]
+name = "bsq-hackathon"
+version = "0.1.0"
+description = "Quant research toolkit for the BlackSwanQuants admission hackathon"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "seaborn",
+    "statsmodels",
+    "scikit-learn",
+    "yfinance",
+    "pyarrow",
+    "openpyxl",
+    "requests",
+    "tqdm",
+    "joblib",
+    "tabulate",
+    "plotly",
+    "jupyterlab",
+    "ipykernel",
+    "ipywidgets",
+]
+
+[project.optional-dependencies]
+extra = ["arch", "hmmlearn", "xgboost", "lightgbm", "quantstats", "pandas-datareader", "ruptures", "fredapi", "cvxpy", "numba"]
+
+[tool.setuptools.packages.find]
+include = ["bsq*"]

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/
+.env
+
+# Cached market data: large, binary and fully regenerable with
+#   python scripts/download_data.py
+data/raw/

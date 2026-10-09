@@ -304,7 +304,8 @@ def tearsheet(
     curves = {title: r}
     if benchmark is not None:
         curves[benchmark_label] = _as_returns(benchmark)
-    plot_equity(curves, ax=fig.add_subplot(gs[0, :]), title=f"{title} - cumulative return")
+    # the suptitle already names the strategy - do not repeat it here
+    plot_equity(curves, ax=fig.add_subplot(gs[0, :]), title="Cumulative return")
 
     plot_drawdown(r, ax=fig.add_subplot(gs[1, 0]))
     plot_rolling_sharpe(r, ax=fig.add_subplot(gs[1, 1]), periods=per)

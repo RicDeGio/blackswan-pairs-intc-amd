@@ -1,0 +1,3 @@
+label,is_sharpe,oos_sharpe,is_return,oos_return,ann_turnover,n_trades,time_in_mkt,forced_flat_days
+Kalman + 60d rolling z,0.03812809642000268,0.19019736329648645,-0.32049162807458187,0.21379255843921818,14.333085343008793,332,0.5338672573911561,27
+Kalman + own forecast sd,,,0.0,0.0,0.0,0,0.0,0

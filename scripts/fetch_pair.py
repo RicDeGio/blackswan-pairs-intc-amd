@@ -113,4 +113,8 @@ def fetch(tickers: tuple[str, str] = PAIR) -> pd.DataFrame:
 
 if __name__ == "__main__":
     setup_logging()
-    fetch()
+    # Optional ticker pair on the command line, for the KO/PEP method control.
+    if len(sys.argv) == 3:
+        fetch((sys.argv[1].upper(), sys.argv[2].upper()))
+    else:
+        fetch()

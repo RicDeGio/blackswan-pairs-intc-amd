@@ -1,0 +1,154 @@
+# Pre-registration — BlackSwanQuants take-home
+
+**Written at 2026-10-10 09:30 CEST, before loading any price data for this project.**
+**Committed before Phase 1. Not edited afterwards** (corrections, if any, are appended
+at the bottom under "Amendments", with a timestamp, never applied in place).
+
+The point of this file is to make one claim checkable at the end of the day: that the
+number of configurations I tried, and the rule by which I picked the one I report, were
+both fixed in advance rather than reconstructed after seeing the results.
+
+---
+
+## 1. Pair
+
+**INTC / AMD** (Intel / Advanced Micro Devices), both Nasdaq-listed.
+
+Chosen *a priori*, before any diagnostic, on one non-performance criterion: it is the
+only one of the three suggested pairs where the Phase 4 short-interest source covers
+**both** legs. Verified at 09:25 before committing to it, by calling
+`api.nasdaq.com/api/quote/<T>/short-interest` once per candidate ticker and counting
+rows returned:
+
+| Ticker | Rows | Usable |
+|---|---|---|
+| AMD  | 24 | yes |
+| INTC | 24 | yes |
+| PEP  | 24 | yes |
+| KO   | 0  | no (NYSE) |
+
+That call returned only row counts and settlement dates; no price or spread
+diagnostic was computed on any candidate pair before fixing the choice.
+
+I did **not** run ADF, correlation, or any spread test on the three candidate pairs and
+then keep the best-looking one. If diagnostics for KO/PEP and XOM/CVX appear anywhere
+in the final deliverable, they are descriptive context produced *after* this file was
+committed, and they did not influence the choice.
+
+**Known risk, accepted in advance:** the INTC/AMD relationship is widely understood to
+have broken down (AMD's Ryzen launch in 2017, Intel's decline from 2021). The spread may
+well fail to be stationary over much of the sample. I am accepting a higher chance of a
+negative result in exchange for a complete Phase 4 and a Phase 3 that has a real
+structural break to find. **A negative, well-explained result is the deliverable in that
+case** — I will not switch pairs to find something that works.
+
+## 2. Sample and split
+
+- **Data:** daily close from Yahoo Finance (`yfinance`), full available history for both
+  tickers, whatever that turns out to be. Adjusted for splits and dividends.
+- **In-sample (IS):** data start → **2014-12-31**
+- **Out-of-sample (OOS):** **2015-01-01** → data end
+
+The split is a fixed calendar date, chosen before knowing the data start date, so that
+knowledge of the sample length could not influence where it falls. It is roughly the
+last 25% of history if Yahoo serves data from the 1980s, and it places the 2017 Ryzen
+regime change **inside the OOS period** — i.e. it makes the test harder, not easier.
+
+**OOS access is locked in code**, not by discipline alone: the loader truncates at the
+split date and raises `OutOfSampleLockedError` unless explicitly unlocked. The unlock is
+a one-way action, logged with a timestamp to `outputs/experiments.sqlite`. The intended
+unlock time is the 13:15–14:45 block, after the IS configuration is frozen.
+
+## 3. Hedge ratio
+
+Static OLS, `log(INTC) = alpha + beta * log(AMD) + residual`, **estimated on IS data
+only** and then held fixed for the OOS period. Log prices rather than raw prices, so
+beta is an elasticity and the spread is scale-free across a sample where both prices
+move by more than an order of magnitude.
+
+The hedge ratio is **not** a swept parameter: one estimate, one value.
+
+Phase 3 re-estimates beta on a rolling window, but that is a *diagnostic* of stability,
+not an alternative strategy to be compared and picked from.
+
+## 4. The complete parameter grid
+
+Everything I intend to test, declared now. **18 configurations.**
+
+| Parameter | Values | Count |
+|---|---|---|
+| Entry threshold (z) | 1.5, 2.0, 2.5 | 3 |
+| Exit threshold (z) | 0.0, 0.5 | 2 |
+| Rolling window for z-score mean and sd (trading days) | 60, 120, 250 | 3 |
+
+**Fixed, not swept** (declared now so they cannot become hidden free parameters):
+
+- Transaction cost: **5 bps one-way** per leg of traded notional, charged on turnover.
+- Execution lag: 1 day. A z-score computed on close of *t* trades the return of *t+1*.
+- Position sizing: dollar-neutral, +1 unit INTC against -beta units AMD, gross exposure
+  normalised to 1. No volatility targeting, no leverage beyond that.
+- No stop-loss, no time-based exit, no maximum holding period.
+- Rolling z-score statistics use a trailing window ending at *t-1*.
+
+If I end up running anything outside this grid, it gets appended under "Amendments"
+below with a timestamp and a reason, and the total trial count used for the Deflated
+Sharpe goes up accordingly. The reported `n_trials` will be the honest total, not 18 by
+default.
+
+## 5. Selection rule, fixed in advance
+
+From the 18 IS results I will report **the configuration with the highest in-sample net
+Sharpe**, and run that single configuration on the OOS period **once**.
+
+I will report alongside it, in the same table, **all 18 IS results** and the **median**
+IS Sharpe across the grid. The median is the honest summary: if the best config has
+Sharpe 2.0 and the median is 0.1, the grid is noise with a lucky corner, and I will say
+exactly that.
+
+## 6. What counts as a positive result
+
+Declared now so I cannot move the bar later. The result is "the signal looks real" only
+if **all three** hold:
+
+1. **OOS net Sharpe > 0.5** on the single frozen configuration.
+2. **Median IS net Sharpe across the full 18-config grid > 0** — not just the best corner.
+3. **Phase 5 bootstrap-null p-value < 0.05**: the realised Sharpe sits outside the
+   distribution of Sharpes obtained by re-running the same signal on joint block-bootstrap
+   paths, which preserve correlation and volatility clustering but destroy long-run
+   cointegration.
+
+Anything less than all three is reported as "did not survive", with the reasoning.
+
+I expect, writing this before seeing anything, that **(1) will fail** for this pair on
+this split. If it passes I will be more suspicious of it, not less.
+
+## 7. Phase choices from the menus
+
+| Phase | Option taken | Why |
+|---|---|---|
+| 3 — stability | **Medium**: rolling hedge ratio + rolling ADF on the spread | Rolling return correlation can stay high while the *level* relationship breaks, which is precisely the failure mode expected for this pair. The simple option would miss it. |
+| 5 — simulation | **Simple**: joint block bootstrap, used as a null-hypothesis test | An OU process calibrated on the historical spread assumes the mean reversion being tested. The bootstrap preserves correlation and volatility clustering but destroys long-run cointegration, so it gives a distribution of Sharpe *under the null of no cointegration* and therefore an empirical p-value. OU is listed as future work. |
+
+Block length for the bootstrap: **10 trading days**, declared now. Number of paths: 1000.
+
+## 8. Phases I am prepared to drop
+
+In priority order, if the clock runs out. Declared now so the decision is not rationalised
+later as "that phase wasn't interesting anyway":
+
+1. Optional extensions (Phase 6) — dropped by default, attempted only if everything else is closed.
+2. Phase 4 (short interest) — 12 months of bi-monthly data against a multi-decade spread
+   is thin; a clean "nothing detectable at this sample size, here is the power calculation"
+   is the expected outcome and is cheap to write.
+3. Phase 5 reduced from 1000 paths to 200 if compute time bites.
+
+Phases 1, 2 and 3 are not droppable. Phase 2's validation is not droppable under any
+circumstance — it is the point of the exercise.
+
+---
+
+## Amendments
+
+*(append-only; each entry timestamped, with what changed and why)*
+
+None yet.

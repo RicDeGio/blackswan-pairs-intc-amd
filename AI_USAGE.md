@@ -92,6 +92,43 @@ out-of-sample slices partition the sample exactly.
 **Lesson carried forward.** Every figure gets rendered and looked at before it counts as
 done. The palette validator passes on colour and says nothing about geometry.
 
+### 10:00–10:25 — Data quality audit (my call, not its idea)
+
+**Why.** It had started Phase 2 straight after the EDA. I stopped it and asked for a
+proper data integrity audit first — gaps, duplicates, nonsensical values — because every
+number in Phases 2 to 5 rests on these 11,737 rows and I did not want to find a defect
+in the out-of-sample years after unlocking.
+
+**A design decision I pushed back on.** Its audit initially ran through the locked
+loader, which would have consumed the out-of-sample unlock for a mechanical check. I had
+it read the checkpoint file directly instead and log a separate `data_quality_scan`
+event, so the registry distinguishes "looked at the data's integrity" from "looked at the
+data's performance". The audit is explicit that it computes no spread, signal or
+performance statistic on the out-of-sample period.
+
+**What the first pass flagged, and how it resolved.** Two items, both investigated rather
+than waved through:
+
+- *AMD 2002-10-03, ratio 0.676, flagged as a possible unadjusted 3:2 split.* False
+  positive. An exact 3:2 is 0.6667, so the observed value is 1.4% off, and a split
+  produces a one-day step followed by normal behaviour, whereas AMD kept falling (-3.3%,
+  -8.8%) over the following sessions. It is the Q3 2002 profit warning. The detector's
+  ±2% tolerance was too loose for an exact corporate action; tightened to ±0.3%.
+- *45 days where both legs closed exactly unchanged.* Real, and not a defect: 34 fall in
+  the 1980s, 8 in the 1990s, 3 after 2000 — the signature of fractional pricing before
+  decimalisation in 2001. I asked for this to be quantified rather than argued: the
+  smallest price step in the 1980s is 0.21% of the mean price for INTC against a 2.86%
+  daily standard deviation, a ratio of 1:14, so quantisation cannot drive a z-score
+  signal. Left the sample at the pre-registered full history.
+
+**What I checked myself.** The pair checkpoint against the 597-ticker cache downloaded on
+a different day through a different code path: 5,477 overlapping days, maximum relative
+difference 0.000%. Same ultimate source, so this does not prove the prices are right, but
+it rules out corruption on either download. Also confirmed the only multi-week gap is
+2001-09-10 to 2001-09-17, which is the week the exchanges were closed after 9/11.
+
+Final state: 21 checks, 0 flagged.
+
 ---
 
 > **Note to self, not for the reviewer:** this section is the one the brief singles out

@@ -81,10 +81,6 @@ I asked whether the relationship had broken or the half-life had lengthened. Nei
 pre-declared box fit, and the answer — the legs still co-move, the level stopped standing
 still — is the best thing in the project.
 
-**What I verified by hand.** R² = 0.0699, re-derived independently from
-corr(log INTC, log AMD) = 0.2645 rather than taken from the regression output, and
-satisfied myself about the distinction between correlation and cointegration.
-
 ---
 
 ## 2. What the assistant did on its own initiative

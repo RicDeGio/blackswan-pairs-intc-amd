@@ -239,3 +239,43 @@ declared configurations are re-run on synthetic data.
 both null distributions, with Test B's p-value somewhere around 0.3 to 0.6 — that is,
 the procedure applied to pure noise will routinely produce a best-of-eighteen Sharpe at
 or above what the real data produced. I expect condition (3) to fail.
+
+### 2026-10-10 13:20 CEST — Phase 4 tests, declared before computing them
+
+The source gives **24 fortnightly observations per leg**, 2025-10-15 to 2026-09-30, so
+23 changes. That is a small enough sample that the choice of what to correlate with what
+is the whole analysis: between levels and changes, three short-interest constructions
+(INTC, AMD, relative), and contemporaneous versus lagged alignment, there are well over
+a dozen defensible pairings, and at n=23 roughly one in twenty will clear p<0.05 on
+noise. Fixing the list now is the only way the resulting p-values mean anything.
+
+**Exactly four tests, no others:**
+
+1. Change in **relative** short interest, `Δ[log SI_INTC − log SI_AMD]`, against the
+   **contemporaneous** change in the spread over the same fortnight. Descriptive.
+2. The same change against the **next** fortnight's spread change, aligned to the
+   **publication** date rather than the settlement date. This is the only tradeable
+   version, because short interest is published about eight business days after it
+   settles and is not knowable before then.
+3. **Level** of relative short interest against the **level** of the spread z-score,
+   contemporaneous. Descriptive.
+4. Change in **combined** short interest across both legs against the **absolute** size
+   of the spread move over the same fortnight — does crowding coincide with bigger
+   dislocations?
+
+**Multiplicity.** Four pre-declared tests, so the Bonferroni threshold is 0.0125, and
+both the raw and the adjusted verdict are reported. No test outside this list is run; if
+one is, it is appended here first.
+
+**Power, computed before looking.** At n=23 and α=0.05 two-sided, the smallest
+correlation that reaches significance is |r| ≈ 0.41, and 80% power requires a true
+|r| ≈ 0.55. The honest framing is therefore fixed in advance: **this sample can only
+detect a very strong relationship.** A null result means "nothing of that size is here",
+never "nothing is here". That sentence goes in the writeup whatever the numbers do.
+
+**This adds no trials to the strategy count.** No configuration is evaluated; these are
+associations between two observed series.
+
+**Prediction, written before running:** nothing survives Bonferroni. Twelve months
+against a spread whose half-life is measured in decades is not a window in which the
+two could plausibly line up, and the sample is too small to show it if they did.

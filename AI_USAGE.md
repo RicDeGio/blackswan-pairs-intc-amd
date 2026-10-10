@@ -1,5 +1,7 @@
 # AI usage disclosure
 
+**Riccardo De Giorgio** · 2026-10-10
+
 The assistant was **Claude Opus (Claude Code, desktop app)**, used continuously through
 the twelve-hour window.
 

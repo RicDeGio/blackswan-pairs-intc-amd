@@ -1,5 +1,7 @@
 # INTC / AMD — BlackSwanQuants take-home
 
+**Riccardo De Giorgio** · 2026-10-10
+
 A one-day pairs study on Intel and AMD. The short version is in
 **[WRITEUP.md](WRITEUP.md)**; everything below is how to find and re-run it.
 

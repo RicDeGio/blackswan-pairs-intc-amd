@@ -1,5 +1,7 @@
 # Pre-registration — BlackSwanQuants take-home
 
+**Riccardo De Giorgio** · 2026-10-10
+
 **Written at 2026-10-10 09:30 CEST, before loading any price data for this project.**
 **Committed before Phase 1. Not edited afterwards** (corrections, if any, are appended
 at the bottom under "Amendments", with a timestamp, never applied in place).

@@ -1,5 +1,7 @@
 # INTC / AMD — what I did, and what it showed
 
+**Riccardo De Giorgio** · BlackSwanQuants take-home, returning contributors track · 2026-10-10
+
 **Phases 1–5 complete, plus three extensions: costs and walk-forward, a Kalman filter,
 and KO/PEP run as a method control and then through the full pipeline.** 19 backtests
 drove the result — the 18 configurations declared before a price was loaded, and one

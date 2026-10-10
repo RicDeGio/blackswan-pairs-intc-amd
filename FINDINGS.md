@@ -1,5 +1,7 @@
 # Findings log — INTC / AMD pairs study
 
+**Riccardo De Giorgio** · 2026-10-10
+
 Running record of what was done and what it showed, written as the work happens.
 This is the raw material the half-page writeup gets cut down from; it is not the
 writeup itself.

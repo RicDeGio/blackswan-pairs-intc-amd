@@ -490,3 +490,104 @@ def run_config(
         entry=entry, exit_=exit_, window=window, result=result,
         positions=pos, n_trades=opened, time_in_market=in_market,
     )
+
+
+def rolling_hedge_ratio(
+    prices: pd.DataFrame,
+    window: int,
+    step: int = 1,
+    log_prices: bool = True,
+) -> pd.DataFrame:
+    """Re-estimate the hedge ratio on a moving window.
+
+    Parameters
+    ----------
+    prices
+        Two-column price frame.
+    window
+        Estimation window in trading days.
+    step
+        Re-estimate every ``step`` days. ``1`` estimates on every day.
+    log_prices
+        Regress log prices rather than raw prices.
+
+    Returns
+    -------
+    pd.DataFrame
+        Indexed by the last date of each window, with columns ``beta``,
+        ``alpha`` and ``r_squared``.
+
+    Raises
+    ------
+    SpreadError
+        If the sample is shorter than the window.
+
+    Notes
+    -----
+    Each row uses only data inside its own window, which ends on that row's
+    date, so the series is usable as a diagnostic without any look-ahead. It
+    is a diagnostic only: Phase 2 trades the single static hedge ratio, and
+    swapping in a time-varying one would be a different strategy, not a
+    measurement of this one.
+    """
+    if len(prices) < window:
+        raise SpreadError(f"need at least {window} rows, got {len(prices)}")
+    a, b = prices.columns[:2]
+    data = np.log(prices) if log_prices else prices
+
+    rows, idx = [], []
+    for end in range(window, len(data) + 1, step):
+        chunk = data.iloc[end - window : end]
+        model = OLS(chunk[a], add_constant(chunk[b])).fit()
+        rows.append({
+            "alpha": float(model.params.iloc[0]),
+            "beta": float(model.params.iloc[1]),
+            "r_squared": float(model.rsquared),
+        })
+        idx.append(data.index[end - 1])
+    return pd.DataFrame(rows, index=pd.DatetimeIndex(idx, name=data.index.name))
+
+
+def rolling_adf(spread: pd.Series, window: int, step: int = 1) -> pd.DataFrame:
+    """Re-run the ADF test on a moving window of the spread.
+
+    Parameters
+    ----------
+    spread
+        The spread series.
+    window
+        Test window in trading days.
+    step
+        Re-test every ``step`` days.
+
+    Returns
+    -------
+    pd.DataFrame
+        Indexed by the last date of each window, with columns ``adf_stat``
+        and ``adf_p``.
+
+    Raises
+    ------
+    SpreadError
+        If the series is shorter than the window.
+
+    Notes
+    -----
+    ``maxlag`` is fixed rather than selected by AIC per window. Letting each
+    window choose its own lag order makes the p-values incomparable across
+    windows, which is the only thing this series is for.
+    """
+    if len(spread) < window:
+        raise SpreadError(f"need at least {window} rows, got {len(spread)}")
+    s = spread.dropna()
+    maxlag = int(round(12 * (window / 100) ** 0.25))
+
+    rows, idx = [], []
+    for end in range(window, len(s) + 1, step):
+        chunk = s.iloc[end - window : end]
+        stat, pvalue, *_ = adfuller(
+            chunk, maxlag=maxlag, autolag=None, result_object=False
+        )
+        rows.append({"adf_stat": float(stat), "adf_p": float(pvalue)})
+        idx.append(s.index[end - 1])
+    return pd.DataFrame(rows, index=pd.DatetimeIndex(idx, name=s.index.name))

@@ -1,0 +1,27 @@
+# Same three checks as CI, run before the commit lands rather than after.
+# Install once with:  uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+        require_serial: true
+
+      - id: mypy
+        name: mypy (study modules)
+        entry: >
+          uv run mypy bsq/pairs.py bsq/spread.py bsq/simulate.py
+          bsq/shortinterest.py bsq/kalman.py bsq/registry.py bsq/figures.py
+        language: system
+        pass_filenames: false
+        require_serial: true
+
+      - id: pytest
+        name: pytest
+        entry: uv run pytest tests/ -q
+        language: system
+        pass_filenames: false
+        require_serial: true

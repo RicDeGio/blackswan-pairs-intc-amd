@@ -145,6 +145,9 @@ def log_trial(
                 full_note,
             ),
         )
+    # lastrowid is Optional on the DB-API; a successful INSERT always sets it,
+    # but asserting that is cheaper than a crash in a logging path.
+    assert cur.lastrowid is not None, "INSERT into trials returned no row id"
     return int(cur.lastrowid)
 
 
@@ -169,6 +172,7 @@ def log_event(kind: str, detail: str = "") -> int:
             (_utc_now(), str(kind), str(detail)),
         )
     logger.info("event logged: %s | %s", kind, detail)
+    assert cur.lastrowid is not None, "INSERT into events returned no row id"
     return int(cur.lastrowid)
 
 

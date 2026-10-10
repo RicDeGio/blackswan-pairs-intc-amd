@@ -23,10 +23,12 @@ returns +543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive �
 | **2.** A short writeup: phases completed, method chosen where there was a choice and why, what you would do with more time | **[`WRITEUP.md`](WRITEUP.md)** — half a page, those three questions and nothing else. |
 | **3.** AI usage disclosure, plus any files the assistant produced, left as-is | **[`AI_USAGE.md`](AI_USAGE.md)** — what I directed, what the assistant did unprompted, where it was wrong. Nothing was discarded: the git history is the full record, and [`_prior_session/`](_prior_session/) holds the material that predates the task. |
 
-Three more documents sit underneath those, for anyone who wants to check rather than take
+Four more documents sit underneath those, for anyone who wants to check rather than take
 my word: **[`PREREGISTRATION.md`](PREREGISTRATION.md)** for every decision timestamped
 before the matching computation, **[`FINDINGS.md`](FINDINGS.md)** for the long version
-with all the figures inline, and `outputs/experiments.sqlite` for the audit trail.
+with all the figures inline, **[`GUIDELINES.md`](GUIDELINES.md)** for an honest accounting
+against the programming guidelines including what was *not* followed, and
+`outputs/experiments.sqlite` for the audit trail.
 
 ---
 
@@ -95,7 +97,11 @@ running it earlier would have been a back-door look. Both moves are recorded in
 ```bash
 .venv/Scripts/python.exe -m pytest tests/ -q    # 69 tests
 .venv/Scripts/python.exe -m ruff check .
+.venv/Scripts/python.exe -m mypy bsq/pairs.py bsq/spread.py bsq/simulate.py     bsq/shortinterest.py bsq/kalman.py bsq/registry.py bsq/figures.py
 ```
+
+All three also run in CI on every push (`.github/workflows/ci.yml`) and can be installed
+as pre-commit hooks (`uv run pre-commit install`).
 
 ---
 
@@ -106,6 +112,7 @@ PREREGISTRATION.md    decisions, fixed in advance, append-only amendments
 WRITEUP.md            the half page
 FINDINGS.md           the long version
 AI_USAGE.md           AI disclosure
+GUIDELINES.md         compliance with the programming guidelines, gaps included
 
 bsq/
   pairs.py            pair loading, the in-sample/out-of-sample split, the LOCK

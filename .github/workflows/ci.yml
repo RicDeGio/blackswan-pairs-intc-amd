@@ -1,0 +1,41 @@
+name: CI
+
+# The guidelines ask that uv sync, linting and tests run automatically. This
+# runs on every push and pull request, so a style or type regression is caught
+# before review rather than during it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: uv sync
+        run: uv sync --frozen
+
+      # Lint: the full ruleset on code written for this study, a looser one on
+      # the pre-existing toolkit. pyproject.toml says which and why.
+      - name: ruff
+        run: uv run ruff check .
+
+      # Types: the study's modules only, for the same reason.
+      - name: mypy
+        run: >
+          uv run mypy bsq/pairs.py bsq/spread.py bsq/simulate.py
+          bsq/shortinterest.py bsq/kalman.py bsq/registry.py bsq/figures.py
+
+      - name: pytest
+        run: uv run pytest tests/ -q

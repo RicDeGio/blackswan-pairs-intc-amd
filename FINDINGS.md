@@ -11,18 +11,21 @@ onward were added as the work happened. Final state **14:40, 5h40 elapsed**.
 
 ## 1. State
 
+*This section was first written at 10:35 and is updated in place, since a stale status
+table is worse than none. Everything below section 9 is append-only.*
+
 | | |
 |---|---|
-| Phases complete | 1, 2a, 2b, 3 |
-| Phases outstanding | OOS run, 4 (short interest), 5 (simulation), writeup |
-| Declared trials used | **18 of 18** |
-| Out-of-sample unlocks | **0** |
-| Tests | 30 passing |
+| Phases complete | **1, 2a, 2b, 3, 4, 5**, plus the out-of-sample run |
+| Extensions | fine parameter sensitivity; rolling walk-forward; KO/PEP method control |
+| Declared trials used, INTC/AMD | **18 of 18**, plus 1 out-of-sample confirmation run |
+| Out-of-sample accesses | 3 — first at 11:13:12 UTC, three hours after the freeze |
+| Tests | 56 passing |
 | `ruff check .` | clean |
-| Commits | 11 |
 
-Registry events, in order: `registry_reset` (10:17), `data_quality_scan` (10:17),
-`is_freeze` (10:17). No `oos_unlock`.
+Registry events, in order: `registry_reset` (08:17 UTC), `data_quality_scan` (08:17),
+`is_freeze` (08:17), `oos_unlock` (11:13), `oos_unlock` (11:15), `sensitivity_scan`
+(12:10–12:16), `walkforward_extension` (12:27–12:28), `oos_unlock` (12:29).
 
 ---
 

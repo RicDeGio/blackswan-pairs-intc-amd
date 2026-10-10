@@ -57,6 +57,32 @@ thing the pre-registration did. The lock is a speed bump, not a sandbox: `load_p
 returns the full history, so what it provides is evidence, not proof. Four deviations in
 `FINDINGS.md §16`.
 
+## Extensions: what I ran, and what I deliberately did not
+
+The brief allows section 6 only once the core is solid, so the order was core first,
+extensions after, and I ran the two that test something this study had already asserted
+on weaker evidence.
+
+**Ran — transaction costs and walk-forward.** Costs were in every backtest from the
+first run, not bolted on. The walk-forward was chosen because the out-of-sample analysis
+had claimed a walk-forward would have rejected the signal in 1995; running it refuted
+that, and the retraction is in the script that made the claim.
+
+**Ran — a second pair, KO/PEP, as a method control.** See below. It is not an attempt to
+find a pair that works.
+
+**Not run — Kalman filter.** Not a time constraint: the walk-forward already answers the
+question it would ask. Re-estimating β *annually* made things worse (+0.075 stitched
+against +0.140 static), and a Kalman filter re-estimates it continuously. Running it
+would most likely add a third confirmation of a point already made twice, and I would
+rather leave one clean question open than pad the deliverable.
+
+**Not run — a basket of 3+ assets.** Building a wider spread is only interesting if a
+two-asset spread exists to improve on. Here the two-asset relationship is absent, with
+ADF p = 0.944, so a basket would be testing a different hypothesis under the appearance
+of extending this one. It is the least informative of the four given what the core
+established.
+
 ## With more time
 
 Pre-register the Phase 3 regime filter — the one promising finding, a +0.768 Sharpe gap

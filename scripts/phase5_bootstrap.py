@@ -108,6 +108,7 @@ def build_figure(
     observed: float,
     p_a: float,
     p_b: float,
+    skipped: int,
 ) -> go.Figure:
     """Build the Phase 5 exhibit: two null distributions and where we landed.
 
@@ -119,6 +120,8 @@ def build_figure(
         The realised in-sample net Sharpe.
     p_a, p_b
         The two empirical p-values.
+    skipped
+        Paths excluded because the procedure could not fit a positive beta.
 
     Returns
     -------
@@ -193,9 +196,11 @@ def build_figure(
     fx.style(
         fig,
         "The same research procedure, applied to noise",
-        f"{N_PATHS} joint block-bootstrap paths, {BLOCK}-day blocks. Blocks come from "
-        f"both legs at once, so correlation and volatility clustering survive<br>"
-        f"and only the long-run relationship dies.",
+        f"<b>{len(null_a)} usable paths of {N_PATHS} drawn</b> - the other {skipped} "
+        f"are excluded because the procedure could not fit a positive hedge ratio on "
+        f"them at all.<br>{BLOCK}-day blocks taken from both legs at once, so "
+        f"correlation and volatility clustering survive and only the long-run "
+        f"relationship dies.",
         height=700, showlegend=False,
     )
     fig.update_layout(margin={"l": 72, "r": 48, "t": 158, "b": 60}, bargap=0.02)
@@ -285,8 +290,16 @@ def _report(
         The realised statistics.
     """
     logger.info(
-        "%d paths usable, %d skipped for a non-positive fitted beta",
-        len(null_a), skipped,
+        "%d paths usable, %d of %d skipped for a non-positive fitted beta",
+        len(null_a), skipped, N_PATHS,
+    )
+    logger.info(
+        "    those %d are evidence, not bookkeeping: on %.0f%% of paths with this "
+        "pair's correlation and volatility but no long-run relationship, the "
+        "procedure cannot even produce a tradeable spread. The real data cleared "
+        "that first hurdle, and clearing it carries no information - %.0f%% of pure "
+        "noise clears it too.",
+        skipped, 100 * skipped / N_PATHS, 100 * len(null_a) / N_PATHS,
     )
 
     p_a = simulate.empirical_pvalue(obs_frozen, null_a)
@@ -364,9 +377,16 @@ def _report(
     out.to_csv(TABLE_DIR / "phase5_bootstrap.csv", index=False)
     (TABLE_DIR / "phase5_bootstrap.md").write_text(
         "# Phase 5: the procedure against its own null\n\n"
-        f"{len(null_a)} usable joint block-bootstrap paths of the in-sample returns "
-        f"({N_PATHS} drawn, {skipped} skipped for a non-positive fitted beta), "
-        f"{BLOCK}-day blocks, seed {SEED}.\n\n"
+        f"**{len(null_a)} usable paths of {N_PATHS} drawn**, {BLOCK}-day blocks, "
+        f"seed {SEED}.\n\n"
+        f"The {skipped} excluded paths are a finding, not bookkeeping. On "
+        f"{100 * skipped / N_PATHS:.0f}% of synthetic paths carrying this pair's "
+        f"correlation and volatility clustering but no long-run relationship, the "
+        f"procedure cannot fit a positive hedge ratio and so never reaches a "
+        f"tradeable spread at all. The real data did clear that first hurdle, and "
+        f"clearing it carries no information, because {100 * len(null_a) / N_PATHS:.0f}% "
+        f"of pure noise clears it too. The null below is therefore conditional on "
+        f"getting that far, which is the same condition the real result satisfied.\n\n"
         + out.round(4).to_markdown(index=False)
         + f"\n\nPre-registered condition (3), bootstrap p < 0.05: **{verdict}** "
           f"(Test B p = {p_b:.4f}).\n\n"
@@ -377,7 +397,7 @@ def _report(
         encoding="utf-8",
     )
 
-    fx.save(build_figure(null_a, null_b, obs_best, p_a, p_b), "phase5_null")
+    fx.save(build_figure(null_a, null_b, obs_best, p_a, p_b, skipped), "phase5_null")
     logger.info("phase 5 complete. The out-of-sample period has still not been touched.")
 
 

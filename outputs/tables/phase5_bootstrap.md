@@ -1,6 +1,8 @@
 # Phase 5: the procedure against its own null
 
-608 usable joint block-bootstrap paths of the in-sample returns (1000 drawn, 392 skipped for a non-positive fitted beta), 10-day blocks, seed 20261010.
+**608 usable paths of 1000 drawn**, 10-day blocks, seed 20261010.
+
+The 392 excluded paths are a finding, not bookkeeping. On 39% of synthetic paths carrying this pair's correlation and volatility clustering but no long-run relationship, the procedure cannot fit a positive hedge ratio and so never reaches a tradeable spread at all. The real data did clear that first hurdle, and clearing it carries no information, because 61% of pure noise clears it too. The null below is therefore conditional on getting that far, which is the same condition the real result satisfied.
 
 | test               |   observed |   null_median |   null_sd |   null_p95 |   null_max |   p_value |   n_paths |
 |:-------------------|-----------:|--------------:|----------:|-----------:|-----------:|----------:|----------:|

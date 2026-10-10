@@ -279,3 +279,48 @@ associations between two observed series.
 **Prediction, written before running:** nothing survives Bonferroni. Twelve months
 against a spread whose half-life is measured in decades is not a window in which the
 two could plausibly line up, and the sample is too small to show it if they did.
+
+### 2026-10-10 13:50 CEST — Fine parameter sensitivity, declared before running
+
+The brief's third validation bullet asks how sensitive the result is to **small** changes
+in the threshold and the lookback. The declared grid answers that only coarsely: entry
+moves in steps of 0.5 and the window jumps 60 → 120 → 250. Those are not small changes,
+and the bullet deserves a direct answer rather than an inference from eighteen points.
+
+**Status of these runs.** They are **not selection trials and cannot be.** The
+configuration was frozen at 10:17:50 and the out-of-sample run happened at 11:13:12;
+both are timestamped in the registry and neither can be revised by anything computed
+now. Nothing here changes what is reported as the result. They are logged with
+`sample="IS_sens"` / `sample="OOS_sens"` so a reader can separate them from the
+eighteen trials that drove the selection, and the Deflated Sharpe continues to discount
+18, not 18 plus this scan.
+
+**The scan.** Entry from 1.0 to 3.0 in steps of 0.1 (21 values) crossed with the z-score
+window from 20 to 300 in steps of 10 (29 values), exit held at the frozen 0.5: 609
+configurations. Run on the in-sample period and, separately, on the out-of-sample
+period. Plus a one-dimensional slice over exit from 0.0 to 1.4 in steps of 0.1 at the
+frozen entry and window.
+
+**Four things reported, fixed now:**
+
+1. The share of the neighbourhood whose net Sharpe has the **opposite sign** to the
+   frozen configuration's.
+2. How far the parameters must move from the frozen point before the in-sample Sharpe
+   **halves** — in grid steps, so "a tiny change" has a number attached.
+3. The **rank** of the frozen configuration within the fine grid. It was the best of the
+   coarse eighteen by construction; if it is unremarkable among 609 neighbours, the
+   coarse win was a sampling artefact.
+4. The **correlation between the in-sample and out-of-sample Sharpe surfaces** across
+   all 609 cells. This is the sharpest of the four: if the parameter landscape carried
+   real information, settings that worked in-sample should tend to work out-of-sample
+   and the correlation should be clearly positive. If it is near zero, the in-sample
+   surface is noise and picking a point on it was never going to generalise.
+
+**Showing the out-of-sample surface is reporting, not optimising.** The frozen
+configuration was selected and run before this existed, and no result is being revised.
+Its purpose is the opposite of a search: to show whether the failure is uniform across
+the parameter space or peculiar to one point.
+
+**Prediction, written before running:** the frozen point will not stand out among its
+609 neighbours, a large minority of the neighbourhood will carry the opposite sign, and
+the IS/OOS surface correlation will be near zero — somewhere in -0.2 to +0.2.

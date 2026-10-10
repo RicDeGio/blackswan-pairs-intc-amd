@@ -151,4 +151,40 @@ circumstance — it is the point of the exercise.
 
 *(append-only; each entry timestamped, with what changed and why)*
 
-None yet.
+### 2026-10-10 10:25 CEST — Phase 3 regime rule, declared before computing it
+
+Section 7 fixed the Phase 3 *method* (rolling hedge ratio + rolling ADF) but not the
+rule for turning its output into a "weak relationship" flag. That rule is a free
+parameter, so it is fixed here, before the rolling statistics are computed, rather than
+after seeing which cut produces the sharpest contrast.
+
+**Rolling estimation.** Window of **500 trading days** (about two years) for both the
+rolling OLS beta and the rolling ADF, re-estimated every **10 trading days**. The step
+is for compute time only; a two-year window moves negligibly in ten days.
+
+**The flag.** An absolute threshold is useless for this pair — the full-sample ADF
+p-value is 0.944, so any fixed cutoff flags essentially every day and the comparison is
+vacuous. The rule is therefore **relative and symmetric**, with no cutoff to tune:
+
+- **Weak regime:** days whose rolling ADF p-value falls in the **top tercile** (least
+  stationary third) of the in-sample distribution.
+- **Strong regime:** days in the **bottom tercile** (most stationary third).
+- The middle tercile is reported but excluded from the comparison.
+
+Terciles are fixed by construction, so this rule cannot be tuned to manufacture a
+contrast. The absolute picture is reported alongside it: the fraction of windows whose
+rolling ADF p-value is below 0.05 at all.
+
+**The test.** Compare the frozen Phase 2 configuration (entry 1.5, exit 0.5, window 60)
+on strong-regime days against weak-regime days, in-sample, reporting the net Sharpe and
+the mean daily return of each group.
+
+**Prediction, written before running it:** the strong/weak contrast will be **small and
+not clearly signed**. If the signal were capturing real cointegration it should do
+visibly worse when the relationship is weakest; if it is capturing the rolling window's
+own mechanics, as Phase 2b's window pattern suggests, the regime split should barely
+matter. I expect the latter.
+
+This adds **no trials** to the count in section 4: no strategy configuration outside the
+declared eighteen is evaluated. The frozen configuration is re-run on subsets of the
+same in-sample period it was already run on.

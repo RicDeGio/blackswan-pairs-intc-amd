@@ -63,12 +63,26 @@ names them individually so the exemption is explicit rather than a blanket ignor
 Retrofitting ~2,700 lines of working, tested code to satisfy a linter is not what the day
 was for.
 
-## One thing the guidelines caught
+## Two things the guidelines caught
+
+**The CI failed on its first run, and it was right to.** The test suite passes locally
+and failed on a clean Ubuntu runner: `python -m pytest` from the repo root happens to put
+the working directory on `sys.path`, so `from bsq import ...` resolves without the
+package being installed, while `uv run pytest` does not. Any reviewer invoking the suite
+a different way would have hit the same wall. Fixed at the source — `pythonpath = ["."]`
+in the pytest config — rather than by adjusting the CI command to match the local
+accident. Both runs are visible in the repository's Actions history.
+
+That is the guideline paying for itself within minutes of existing, and an argument for
+having added it in hour one rather than hour twelve.
+
+## And one more
 
 `mypy` was configured early and then not actually run until the final review. When it
 finally ran it found two real latent bugs: `sqlite3.Cursor.lastrowid` is `Optional[int]`,
 and the registry passed it straight to `int()` in both logging paths. A failed insert
 would have raised a confusing `TypeError` from inside the audit trail. Now asserted.
 
-That is the argument for the guideline, made against me: a type checker in CI would have
-caught it in the first hour instead of the twelfth.
+That is the argument for the guideline, made against me twice over: a type checker in CI
+would have caught it in the first hour instead of the twelfth, and so would the CI that
+caught the import bug.

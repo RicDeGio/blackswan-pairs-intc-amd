@@ -64,6 +64,34 @@ had the registry path monkeypatched to a tmp database in an autouse fixture, and
 the polluted database. Verified afterwards that the real registry reads 0 unlock events
 and 0 trials.
 
+### 09:45–09:57 — Phase 1, data and EDA
+
+**What I asked it to do.** Fetch the full history, sanity-check it, and build the Phase 1
+exhibits.
+
+**A decision it made that I kept.** It proposed running Phase 1 on in-sample data only,
+on the grounds that the brief's invitation to look at the drift "over the decades" would
+otherwise mean looking at the period reserved for out-of-sample testing. Descriptive
+looking is not tuning, but it is still looking, and the cost of abstaining is zero. The
+full-sample exhibits get produced after the unlock.
+
+**Where it went wrong.** The first render of the three-panel figure had panel one's
+y-axis running to 1e84, with both price lines flattened to nothing at the bottom. Cause:
+Plotly interprets annotation y-coordinates on a log axis as the exponent, so the direct
+label it placed at `y=19800` was positioned at `10**19800` and dragged the axis range
+with it. It had not noticed; the bug surfaced because the figure was rendered to PNG and
+looked at, not because anything failed. Fixed by converting in the helper, and covered by
+a regression test (`tests/test_figures.py`) so the trap cannot reopen silently.
+
+**What I checked myself.** Screened for stock-split artefacts before trusting any
+correlation: zero days with a move beyond ±40% on either leg across 8,776 return
+observations, so the adjusted series has no obvious unadjusted-split breaks. Checked that
+the decade table's day counts sum to the total return count, and that the in-sample and
+out-of-sample slices partition the sample exactly.
+
+**Lesson carried forward.** Every figure gets rendered and looked at before it counts as
+done. The palette validator passes on colour and says nothing about geometry.
+
 ---
 
 > **Note to self, not for the reviewer:** this section is the one the brief singles out

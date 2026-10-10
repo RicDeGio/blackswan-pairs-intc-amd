@@ -5,6 +5,7 @@ writes to the same place.
 """
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,3 +41,32 @@ RF_ANNUAL = 0.0
 def periods_per_year(interval: str = "1d") -> int:
     """Bars per year for a yfinance-style interval string."""
     return PERIODS_PER_YEAR.get(interval, TRADING_DAYS)
+
+
+def setup_logging(level: int = logging.INFO) -> None:
+    """Configure root logging for notebooks and scripts.
+
+    Parameters
+    ----------
+    level
+        Threshold for the root logger, e.g. ``logging.INFO``.
+
+    Notes
+    -----
+    Uses ``rich`` when it is installed, falling back to the stdlib handler
+    otherwise, so a missing optional dependency never stops a run. Call this
+    once at the top of a notebook; modules themselves only ever call
+    ``logging.getLogger(__name__)`` and never configure handlers.
+    """
+    try:
+        from rich.logging import RichHandler
+
+        handlers: list[logging.Handler] = [RichHandler(rich_tracebacks=True, show_path=False)]
+        fmt = "%(message)s"
+    except ImportError:
+        handlers = [logging.StreamHandler()]
+        fmt = "%(asctime)s %(levelname)-7s %(name)s | %(message)s"
+
+    logging.basicConfig(level=level, format=fmt, datefmt="%H:%M:%S", handlers=handlers, force=True)
+    logging.getLogger("yfinance").setLevel(logging.WARNING)
+    logging.getLogger("urllib3").setLevel(logging.WARNING)

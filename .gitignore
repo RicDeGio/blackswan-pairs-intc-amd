@@ -2,7 +2,9 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-outputs/
+# outputs/ IS tracked: the figures, tables and experiments.sqlite are
+# deliverables. experiments.sqlite is the evidence of how many
+# configurations were run and when the out-of-sample period was unlocked.
 .env
 
 # Cached market data: large, binary and fully regenerable with

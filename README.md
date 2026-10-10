@@ -15,6 +15,21 @@ returns +543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive �
 
 ---
 
+## The three deliverables
+
+| The brief asks for | It is here |
+|---|---|
+| **1.** A notebook or a small tidy folder of scripts, organised phase by phase | **[`scripts/`](scripts/)** — fifteen scripts, one per phase and nothing else, listed in run order in the table below. Their output is in [`outputs/`](outputs/): fifteen figures as PNG and interactive HTML, fourteen tables as markdown with CSVs beside them. |
+| **2.** A short writeup: phases completed, method chosen where there was a choice and why, what you would do with more time | **[`WRITEUP.md`](WRITEUP.md)** — half a page, those three questions and nothing else. |
+| **3.** AI usage disclosure, plus any files the assistant produced, left as-is | **[`AI_USAGE.md`](AI_USAGE.md)** — what I directed, what the assistant did unprompted, where it was wrong. Nothing was discarded: the git history is the full record, and [`_prior_session/`](_prior_session/) holds the material that predates the task. |
+
+Three more documents sit underneath those, for anyone who wants to check rather than take
+my word: **[`PREREGISTRATION.md`](PREREGISTRATION.md)** for every decision timestamped
+before the matching computation, **[`FINDINGS.md`](FINDINGS.md)** for the long version
+with all the figures inline, and `outputs/experiments.sqlite` for the audit trail.
+
+---
+
 ## Start here
 
 | Read | For |

@@ -129,6 +129,60 @@ it rules out corruption on either download. Also confirmed the only multi-week g
 
 Final state: 21 checks, 0 flagged.
 
+### 10:35–10:40 — I reordered the phases, and caught a leak it had missed
+
+**What I changed.** It was about to unlock the out-of-sample period and then do Phases 4
+and 5. I reordered both:
+
+- **Phase 5 before the unlock.** The block bootstrap resamples in-sample returns only, so
+  it needs nothing withheld and settles pre-registered condition (3) without spending the
+  unlock. It had sequenced it after purely because the brief numbers it fifth.
+- **Phase 4 after the unlock.** This is the one that matters. The Nasdaq short-interest
+  source covers a rolling twelve months — roughly October 2025 to September 2026 — which
+  sits *entirely inside* the out-of-sample window. Analysing short interest against the
+  spread requires computing the spread over that period, so doing Phase 4 before the
+  unlock would have been a back-door look at the withheld data while the registry still
+  read zero unlocks. It had not flagged this, and agreed immediately when I pointed it
+  out. The reordering and the reasoning are now in a pre-registration amendment.
+
+The lock stops you calling the locked function. It does not stop you reaching the same
+data through a different source, and that is the failure mode I had to catch by hand.
+
+**What I checked myself.** Re-derived R-squared = 0.0699 independently from
+corr(log INTC, log AMD) = 0.2645 rather than taking the regression output on trust, and
+satisfied myself about the difference between correlation and cointegration: the legs
+co-move over short horizons (rolling R-squared reaches 0.95) while having no stable
+long-run level relationship, which is the textbook spurious-level-regression setup.
+
+### 10:40–12:40 — Phase 5
+
+**A design decision it argued for and I accepted.** It proposed two bootstrap tests
+rather than one: the frozen configuration alone, and the entire procedure mirrored on
+each synthetic path (re-fit beta, run all eighteen, keep the best). Its argument was
+that comparing a hand-picked winner against a null that was not allowed to pick a winner
+is the comparison that makes overfitted strategies look significant. That is right, and
+Test B is what settles condition (3). Both declared before running.
+
+**It wrote a prediction and got it wrong again.** At 10:40 it put p between 0.3 and 0.6
+in the pre-registration. It came out at 0.708. Reported as wrong, like the Phase 3 one.
+
+**Where it went wrong mechanically.** The first run completed the whole 1000-path
+computation and then crashed rendering the figure, on a Plotly axis reference
+(`yref="y1 domain"`, which Plotly spells `"y domain"` on the first subplot). Same class
+of mistake as the Phase 1 log-axis bug: chart-library edge cases it does not know until
+it renders. It replaced the domain reference with a position computed from the histogram
+counts, which cannot fail that way. I also had it checkpoint the null arrays afterwards,
+so the next cosmetic fix did not cost another two-minute resample.
+
+**A diagnostic I asked for.** The null distribution came back centred at +0.10 Sharpe
+rather than at zero, and its first write-up did not explain why. A mean-reversion
+strategy on structureless data should earn nothing. I asked it to find the mechanism
+rather than note the number: the daily change in the spread has lag-1 autocorrelation
+-0.031 while both legs are individually *positively* autocorrelated, so the spread
+reverts day to day and wanders decade to decade. Ten-day blocks preserve the first and
+destroy the second. That is the sharpest result in the phase and it was not in the
+output until I pushed for it.
+
 ---
 
 > **Note to self, not for the reviewer:** this section is the one the brief singles out

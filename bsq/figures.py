@@ -205,12 +205,28 @@ def save(fig: go.Figure, name: str, width: int = 1100) -> dict[str, Path]:
     pio.write_html(fig, html_path, include_plotlyjs="cdn", full_html=True)
     written["html"] = html_path
 
+    # Kaleido drives a headless browser and fails transiently under load, so
+    # one retry. A failure that survives the retry is logged as a warning, not
+    # swallowed: a figure quietly missing from a deliverable is worse than a
+    # noisy build.
     png_path = FIG_DIR / f"{name}.png"
-    try:
-        fig.write_image(png_path, width=width, height=fig.layout.height or 520, scale=2)
-        written["png"] = png_path
-    except Exception as exc:  # noqa: BLE001 - optional export, never fatal
-        logger.debug("PNG export skipped for %s (%s)", name, type(exc).__name__)
+    last: Exception | None = None
+    for attempt in (1, 2):
+        try:
+            fig.write_image(
+                png_path, width=width, height=fig.layout.height or 520, scale=2
+            )
+            written["png"] = png_path
+            break
+        except Exception as exc:  # noqa: BLE001 - optional export, never fatal
+            last = exc
+            logger.debug("PNG export attempt %d failed for %s", attempt, name)
+    if "png" not in written:
+        logger.warning(
+            "PNG export FAILED for %s after 2 attempts (%s: %s). The HTML was "
+            "written; regenerate the PNG before delivering.",
+            name, type(last).__name__, last,
+        )
 
     logger.info("figure saved: %s", ", ".join(p.name for p in written.values()))
     return written

@@ -1,0 +1,2 @@
+frozen_is_sharpe,frozen_oos_sharpe,cells,pct_opposite_sign,grid_steps_to_halve,rank_in_fine_grid,percentile,is_oos_surface_corr,is_surface_min,is_surface_max,oos_surface_min,oos_surface_max
+0.1402058048021014,-0.017503868230539725,609,21.510673234811165,1,82,86.69950738916256,-0.22043336428288832,-0.15548456142562447,0.2741036161430365,-0.49875458368003533,0.4779073918532035

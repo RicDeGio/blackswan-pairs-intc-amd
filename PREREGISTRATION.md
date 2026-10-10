@@ -430,3 +430,10 @@ enough for even a strong consumer-staples relationship to drift, and because the
 Engle-Granger caveat applies — the critical values are optimistic when beta is fitted on
 the data whose residual is tested. My best guess is that **the gate does not open**, on
 the half-life criterion if not on the p-value.
+
+**Window, settled before running (15:32).** KO/PEP has usable history from 1972-06-01,
+eight years longer than INTC/AMD's 1980-03-17. The control runs on the **matched window,
+1980-03-17 onward**, so the pair is the only thing that differs between the two studies;
+a control that also changed the sample period would not isolate what it is meant to
+isolate. The full-history numbers are computed in the same pass and reported as context,
+not as the control.

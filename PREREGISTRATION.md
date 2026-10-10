@@ -372,3 +372,61 @@ half of the 1990s, consistent with the decade table from the out-of-sample run. 
 stop year lands in the 1990s it means a walk-forward would have rejected this signal
 roughly twenty years before the pre-registered split even begins, which would make the
 single-split design, not just the strategy, the thing that failed.
+
+### 2026-10-10 15:30 CEST — KO/PEP as a method control, declared before running
+
+**What this is.** The identical Phase 2a diagnostic — OLS hedge ratio on in-sample log
+prices, ADF, half-life, mean crossings, seven-year sub-periods — run on **KO/PEP**
+through the same code, the same split date and the same settings as INTC/AMD.
+
+**What it is not.** It is not a search for a pair that works, and it does not replace
+INTC/AMD as the result. INTC/AMD was fixed at 09:30 and stays the study; this is a
+control on the instrument.
+
+**Why it is worth the time.** Today's negative result is ambiguous between two readings:
+*this pair is not cointegrated*, and *this pipeline would find nothing anywhere*. Those
+have very different implications and the data cannot separate them. Running the same
+code on a pair that textbooks treat as the canonical cointegrated example resolves the
+ambiguity in whichever direction it falls:
+
+- If KO/PEP shows clear stationarity, the instrument works and the INTC/AMD result is a
+  property of INTC/AMD.
+- If KO/PEP also fails, that is more interesting still, and it would mean the negative
+  finding should be stated far more cautiously than I currently state it.
+
+Either way the writeup gets stronger, which is the test of whether a control is worth
+running.
+
+**Trial accounting, stated explicitly so it is not assumed.** KO/PEP is a **different
+hypothesis about a different pair**, not another attempt at the INTC/AMD hypothesis. The
+Deflated Sharpe for INTC/AMD therefore continues to discount **18** trials and is not
+recomputed against an inflated total. The distinction that matters for multiplicity is
+whether a run could have been *selected as the reported result*: no KO/PEP run can be,
+because the reported result was frozen at 10:17:50 and run out-of-sample at 11:13:12.
+Runs are logged with their own sample tags so the two studies never pool.
+
+**Whether I will also backtest it — the gate, fixed now so it is not chosen afterwards.**
+I will run the eighteen-configuration backtest on KO/PEP **only if both** hold on the
+in-sample diagnostic:
+
+1. ADF p-value **< 0.05**, and
+2. half-life **< 252 trading days** (one year).
+
+Both are needed. A spread can be statistically stationary and still revert too slowly to
+trade on a z-score, which is exactly the trap INTC/AMD's 57-year half-life represents. If
+either fails, **the diagnostic is the result** and no backtest is run — reporting that a
+control pair also has no tradeable spread is a finding, not a gap.
+
+If the gate opens: eighteen configurations identical to the declared INTC/AMD grid,
+logged under `sample="IS_KOPEP"`, with its own out-of-sample lock and its own freeze
+event before any out-of-sample access.
+
+**Prediction, written before running.** KO/PEP will look dramatically healthier than
+INTC/AMD on every descriptive measure: R² above 0.90 against 0.07, mean crossings in the
+dozens or hundreds against 5, and a half-life in months rather than decades. On the
+formal test I am genuinely unsure and will not pretend otherwise: I expect ADF p
+**below 0.20 but I would not bet on it clearing 0.05**, because thirty-five years is long
+enough for even a strong consumer-staples relationship to drift, and because the same
+Engle-Granger caveat applies — the critical values are optimistic when beta is fitted on
+the data whose residual is tested. My best guess is that **the gate does not open**, on
+the half-life criterion if not on the p-value.

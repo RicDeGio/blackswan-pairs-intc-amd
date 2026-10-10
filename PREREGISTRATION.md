@@ -523,3 +523,53 @@ harvested by a 60-to-250-day z-score — the signal would be entering and exitin
 times inside a single reversion — and 5 bps on the resulting turnover will take whatever
 is left. If I am wrong and KO/PEP clears +0.5 out-of-sample, then the half-life criterion
 in my gate was badly calibrated and the writeup says so.
+
+### 2026-10-10 15:55 CEST — Diagnosing KO/PEP's out-of-sample collapse
+
+KO/PEP went from +0.6901 in-sample to -0.4263 out-of-sample. Two stories fit that, and
+they have different implications:
+
+**(a) The relationship broke.** The cointegration that existed over 1980-2014 stopped
+holding. Then the failure is about KO and PEP, and says nothing general.
+
+**(b) The half-life lengthened past what the signal can hold.** The relationship is
+intact but reverts more slowly, so a 60-day z-score enters and exits several times
+inside one reversion and books the noise instead of the move. Then the failure is about
+the *signal design*, and generalises to any z-score traded on a slow spread.
+
+A third possibility has to be on the list or the test is rigged:
+
+**(c) Neither — the in-sample result was never real.** 18 of 18 positive is suggestive
+but a genuinely mean-reverting spread makes money in-sample close to by construction,
+because the level it reverts to is estimated from that same sample.
+
+**The discriminator, fixed before computing it.** All diagnostics run on the
+out-of-sample period using the **in-sample beta unchanged**, so the comparison is
+like-for-like with the Phase 2a numbers.
+
+- Conclude **(a)** if the out-of-sample spread shows a broken relationship: ADF p
+  materially worse than the in-sample 0.2108 (taken as **> 0.5**), **or** out-of-sample
+  R² below **0.80** against the in-sample 0.9724, **or** a beta refitted on
+  out-of-sample data differing from 1.017 by more than **30%**.
+- Conclude **(b)** if those three are all comparable to in-sample **and** the
+  out-of-sample half-life exceeds **2x** the in-sample 380 days.
+- Conclude **(c)** if the relationship and the half-life are both intact, leaving the
+  in-sample performance unexplained by either.
+- Both (a) and (b) can hold at once; the report says so if they do.
+
+**Corroborating evidence, declared now rather than picked later.** Mean holding period
+per trade against the half-life, in-sample and out-of-sample. If (b) is right, the
+holding period should be a small fraction of the half-life in both periods while the
+half-life grows — the signal exiting before the reversion completes. Also a rolling
+half-life and rolling ADF across the whole span, so the transition is visible rather
+than inferred from two endpoints.
+
+**No trials.** No configuration is evaluated; these are descriptive statistics of a
+spread whose parameters were fixed hours ago.
+
+**Prediction, written before running.** I expect **(b), with a component of (c)**. The
+pair is consumer staples with no obvious structural break in 2015-2026, so a clean
+snap of the relationship seems unlikely; but the in-sample half-life of 380 days was
+already far beyond what a 60-day window can hold, which is exactly why the gate rejected
+it. My guess is the out-of-sample half-life is longer still, and that part of the
+in-sample +0.69 was the spread reverting to a mean estimated from the same data.

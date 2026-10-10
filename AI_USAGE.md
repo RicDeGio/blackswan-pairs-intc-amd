@@ -291,6 +291,44 @@ is worse than a noisy build, so `figures.save()` now retries once and warns loud
 the same spirit, after the third Plotly axis-reference crash I made it stop patching
 inline and write a named helper with regression tests.
 
+### 15:25-15:40 - The optional extensions
+
+**My brief to it, not its plan.** I set the order and the constraints: KO/PEP first as a
+*method control* explicitly not as a search for a pair that works; Kalman second only if
+the first was closed; basket third only if real time remained. I also required a written
+prediction in the pre-registration before each, and a gate decided in advance for whether
+KO/PEP would get a backtest at all. It followed that and did not try to widen the scope.
+
+**Two corrections I made it do first.** The Phase 5 figure said "1000 paths" while every
+number came from the 608 usable ones; I had it align the caption and, more importantly,
+explain the 392 exclusions as evidence rather than bookkeeping - on 39% of noise paths
+the procedure cannot even fit a positive hedge ratio. And I made it name the extensions
+it was *not* running with reasons on the merits, because "no time" reads as an excuse
+where "a basket presumes a two-asset spread worth widening, and there is none" is an
+argument.
+
+**Where it marked its own homework.** The Kalman prediction had three parts and the first
+implementation checked only the in-sample one, printing "held" when the out-of-sample
+part had failed (+0.190 against a predicted "at or below zero"). That is exactly the
+failure mode the whole project is about, and I had it score each part separately and
+report 2 of 3 as a failure. I also made it state the context before anyone reads the
++0.190 as a win: one standard error on a Sharpe over that window is 0.29, and the two
+samples disagree about the *sign*.
+
+**Something it got right that I would have missed.** When the canonical Kalman
+formulation opened zero positions, my first instinct was that it was broken. It was not:
+the observation variance of 2.78, inherited from R-squared 0.07, means the filter's own
+forecast variance declares every deviation to be inside expected noise. It declines to
+trade a pair with no relationship, which is better behaviour than the rolling-window
+version managed. It identified that before I did.
+
+**What I checked.** That the KO/PEP control ran on the window *matched* to INTC/AMD
+rather than its own longer history, so the pair is the only variable - it had initially
+reached for all 13,703 rows. And that the extension runs are tagged separately in the
+registry so the INTC/AMD trial count stays 18; the reasoning for why a different pair is
+not a further attempt at the same hypothesis is written out in the writeup rather than
+left implicit.
+
 ### 14:40-15:00 - Deliverables
 
 Writeup, README and this disclosure. I kept the writeup to half a page as the brief asks;

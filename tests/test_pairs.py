@@ -87,3 +87,31 @@ def test_empty_slice_raises(prices: pd.DataFrame) -> None:
     """A split outside the sample is a configuration error, not an empty frame."""
     with pytest.raises(PairsError):
         pairs.in_sample(prices, split=date(1990, 1, 1))
+
+
+def test_secondary_study_unlock_is_logged_separately(prices: pd.DataFrame) -> None:
+    """A control study's unlock must not inflate the main study's access count.
+
+    Notes
+    -----
+    The number of times the main out-of-sample period was touched is the most
+    load-bearing figure in the audit trail. A second study sharing the event
+    kind would make it unreadable.
+    """
+    pairs.out_of_sample(prices, unlock=True, reason="main study")
+    pairs.out_of_sample(prices, unlock=True, reason="control", study="kopep")
+
+    assert len(registry.events(kind="oos_unlock")) == 1
+    assert len(registry.events(kind="oos_unlock_kopep")) == 1
+
+
+def test_secondary_study_still_requires_a_reason(prices: pd.DataFrame) -> None:
+    """The lock is not weaker for being a control."""
+    with pytest.raises(OutOfSampleLockedError):
+        pairs.out_of_sample(prices, unlock=True, reason="", study="kopep")
+
+
+def test_secondary_study_is_locked_by_default(prices: pd.DataFrame) -> None:
+    """A control study gets its own lock, not an exemption."""
+    with pytest.raises(OutOfSampleLockedError):
+        pairs.out_of_sample(prices, study="kopep")

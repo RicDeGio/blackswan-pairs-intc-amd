@@ -185,6 +185,7 @@ def out_of_sample(
     split: date = SPLIT_DATE,
     unlock: bool = False,
     reason: str = "",
+    study: str = "",
 ) -> pd.DataFrame:
     """Truncate to the out-of-sample period. Locked by default.
 
@@ -200,6 +201,12 @@ def out_of_sample(
     reason
         Required when ``unlock`` is ``True``: what has been frozen, and why the
         unlock is happening now. Stored in the registry alongside the timestamp.
+    study
+        Optional suffix identifying a secondary study, e.g. ``"kopep"``. The
+        unlock is then logged as ``oos_unlock_kopep`` instead of
+        ``oos_unlock``. Two studies sharing one event kind would make the main
+        study's access count unreadable, and that count is the single most
+        load-bearing number in the audit trail.
 
     Returns
     -------
@@ -231,9 +238,10 @@ def out_of_sample(
             "unlock=True requires a reason describing what was frozen before unlocking"
         )
 
-    prior = len(registry.events(kind="oos_unlock"))
+    kind = f"oos_unlock_{study}" if study else "oos_unlock"
+    prior = len(registry.events(kind=kind))
     registry.log_event(
-        "oos_unlock",
+        kind,
         f"split={split} reason={reason.strip()}"
         + (f" (repeat unlock #{prior + 1})" if prior else ""),
     )

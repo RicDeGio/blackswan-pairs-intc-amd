@@ -45,8 +45,24 @@ Nasdaq endpoint for all four candidate tickers and show me the raw row counts, r
 than taking the brief's claim on trust: AMD 24, INTC 24, PEP 24, KO 0. The recommendation
 rests on a result I saw, not on an assertion.
 
-**Where I overrode or corrected it.** *(nothing yet in this block — entries go here as
-they happen; see the note below)*
+**Where it went wrong, and the cost.** Asked to add `pytest`/`ruff` as dev dependencies,
+it ran `uv add --dev pytest ruff mypy`, which re-resolved the whole dependency set and
+silently upgraded pandas 2.3.3 → 3.0.6. That broke a working environment two ways at
+once: the new compiled extensions are blocked by Windows Smart App Control on this
+machine (`ImportError: DLL load failed ... criterio di controllo dell'applicazione`), and
+pandas 3.0 is a major release the existing toolkit was never written against. It then
+spent a wrong diagnosis on it first — assuming mark-of-the-web and trying `Unblock-File`,
+which found zero marked files and fixed nothing — before identifying the version bump as
+the cause. Cost about 8 minutes. Resolved by pinning `pandas==2.3.3` from the uv cache.
+The lesson applied for the rest of the day: no unpinned `uv add` on a working env.
+
+**Where I overrode it.** It wrote tests for the out-of-sample lock that called the real
+`registry` module, so running the test suite appended three fake `oos_unlock` rows to
+`outputs/experiments.sqlite` — the one file whose whole purpose is to be trustworthy
+evidence of when the OOS period was first touched. Caught it on the first green run,
+had the registry path monkeypatched to a tmp database in an autouse fixture, and deleted
+the polluted database. Verified afterwards that the real registry reads 0 unlock events
+and 0 trials.
 
 ---
 

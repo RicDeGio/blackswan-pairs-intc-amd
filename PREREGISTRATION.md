@@ -324,3 +324,51 @@ the parameter space or peculiar to one point.
 **Prediction, written before running:** the frozen point will not stand out among its
 609 neighbours, a large minority of the neighbourhood will carry the opposite sign, and
 the IS/OOS surface correlation will be near zero — somewhere in -0.2 to +0.2.
+
+### 2026-10-10 14:25 CEST — Walk-forward extension, declared before running
+
+Optional extension from section 6 of the brief: *"replace the single in-sample /
+out-of-sample split with a rolling walk-forward validation."* Chosen over the other
+three because it tests a claim this project already made on weaker evidence — that the
+signal had died by 1990, inside the training period, and that a single split could not
+reveal it. A walk-forward either demonstrates that or contradicts it.
+
+**Declared design, fixed now:**
+
+- **Rolling** training window of **10 years (2,520 trading days)**, not expanding. Phase 3
+  established that the relationship is unstable, so a model that keeps thirty-five-year-old
+  data in its training set is not what anyone would actually run. Expanding would also
+  bury the 1990 break under the 1980s forever, which is the thing being tested.
+- **Test window 1 year (252 days)**, stepping forward 252 days per fold. About 36 folds
+  across 1980-2026.
+- Within each training fold: **re-fit beta on that fold's data**, run all eighteen
+  declared configurations, keep the highest net Sharpe. The same selection rule as the
+  main study, applied honestly at each point in time.
+- Apply that fold's beta and configuration to the following year, warmed up on the
+  training window so the z-score is defined from day one of the test.
+- Stitch the test-fold returns into one continuous curve. That curve is the walk-forward
+  result; no observation in it was ever used to choose the parameters that traded it.
+- Costs 5 bps one-way, execution lag 1 day, as everywhere else.
+
+**Status.** An extension, run after the core is complete and after the unlock. It adds no
+selection trials to the main study: the Deflated Sharpe continues to discount the
+eighteen in-sample trials. These runs are logged under `sample="WF"`.
+
+**Three things reported, fixed now:**
+
+1. The **Sharpe of the stitched walk-forward curve**, against the +0.1402 the single
+   in-sample split produced.
+2. The **correlation across folds between training Sharpe and the following year's test
+   Sharpe.** If selection carried information, folds that looked good in training would
+   tend to do better in the year after. This is the walk-forward version of the surface
+   correlation, and it is the number that matters most.
+3. **The year a practitioner following this process would have stopped**, defined in
+   advance as the first year in which the stitched curve's trailing five-year Sharpe
+   went negative and never recovered above zero afterwards.
+
+**Prediction, written before running:** the stitched Sharpe will be at or below zero; the
+train/test fold correlation will be near zero; and the stop year will fall in the first
+half of the 1990s, consistent with the decade table from the out-of-sample run. If the
+stop year lands in the 1990s it means a walk-forward would have rejected this signal
+roughly twenty years before the pre-registered split even begins, which would make the
+single-split design, not just the strategy, the thing that failed.

@@ -437,3 +437,42 @@ eight years longer than INTC/AMD's 1980-03-17. The control runs on the **matched
 a control that also changed the sample period would not isolate what it is meant to
 isolate. The full-history numbers are computed in the same pass and reported as context,
 not as the control.
+
+### 2026-10-10 15:35 CEST — Kalman filter extension, declared before running
+
+Section 6 extension: replace the single static OLS hedge ratio with a Kalman filter that
+updates beta continuously, and see whether it improves on the static version.
+
+**Every free parameter fixed now, because this extension has several and choosing them
+by result would be a search wearing a filter's clothes.**
+
+- **Model.** Observation `log(INTC)_t = alpha_t + beta_t * log(AMD)_t + e_t`; state
+  `[alpha, beta]` following a random walk. The one-step-ahead prediction error `e_t`
+  uses the state estimated through *t-1* only, so there is no look-ahead.
+- **delta = 1e-4**, the standard value in the pairs-trading literature, giving process
+  noise `Q = delta/(1-delta) * I`. **One value, no tuning.** It is taken from the
+  literature precisely so it cannot be chosen by performance.
+- **Observation variance R** = the residual variance of the in-sample OLS fit. Estimated
+  on in-sample data only and held fixed, so it is not a free parameter either.
+- **Initial state** = the in-sample OLS `[alpha, beta]`, with a diffuse `P0 = I`.
+- **Signal.** The same entry 1.5 / exit 0.5 / 60-day z-score and 5 bps one-way as the
+  frozen configuration, applied to the Kalman residual. This isolates the one variable
+  under test: everything except how beta is estimated stays identical.
+- Reported alongside: the canonical Chan formulation, `e_t / sqrt(S_t)` used directly as
+  the z-score with no rolling window. Both are reported, neither is selected.
+
+**Trial accounting.** No configuration is selected here; the frozen settings are
+re-applied with a different beta estimator. The INTC/AMD Deflated Sharpe still discounts
+18 trials. Logged under `sample="KALMAN"`.
+
+**Prediction, written before running.** It will do **worse than the static version**, and
+I would be surprised to be wrong. The walk-forward already ran this experiment at annual
+frequency: re-estimating beta once a year took the stitched Sharpe from +0.1402 to
++0.0749. A Kalman filter re-estimates it every day. Adaptive hedging helps when a real
+relationship drifts; when there is no relationship, as the KO/PEP control now confirms is
+the case here, an adaptive beta chases noise and pays turnover for the privilege.
+
+Concretely: **in-sample net Sharpe below +0.1402**, out-of-sample still at or below zero,
+and turnover above the static version's 13.7x. If instead the Kalman version is clearly
+better, that would be evidence of a drifting relationship the static fit was missing, and
+I would have to revisit the Phase 3 conclusion rather than explain it away.

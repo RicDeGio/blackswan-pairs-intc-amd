@@ -669,6 +669,73 @@ the count reads 18 rather than 36 for 18 distinct configurations. Logged as
 
 ---
 
+## 22. Why KO/PEP collapsed: the legs held, the level stopped standing still
+
+The question section 21 left open, answered. Thresholds declared at 15:55 before
+computing; all diagnostics use the in-sample beta unchanged.
+
+| | in-sample | out-of-sample |
+|---|---|---|
+| Local half-life (250-day windows) | 23 days | **35 days** |
+| Whole-period half-life | 380 days | **infinite** |
+| **Net drift of the level** | **-0.009 sd/yr** | **+0.141 sd/yr** |
+| Refit beta | 1.0170 | 0.9377 (7.8% drift) |
+| Refit R-squared | 0.9724 | 0.8116 |
+| Whole-period ADF p | 0.2108 | **0.9875** |
+
+### The answer
+
+**Both effects are present and they are not the same size.**
+
+Local reversion slowed by **56%**, from 23 to 35 days on 250-day windows. Real, but
+modest — and the signal holds a position for 20 to 30 days, so it is still operating on
+roughly the right timescale.
+
+The long-run anchoring did not slow. **It went away.** In-sample the spread ended where
+it started, drifting a net **-0.009 sd per year** across thirty-five years, which is what
+cointegration looks like from the outside. Out-of-sample it walked away at **+0.141 sd
+per year**, and whole-period ADF p went from 0.21 to 0.99.
+
+**The magnitudes say which dominates.** Over 11.7 years a drift of 0.141 sd/yr carries
+the level **1.7 standard deviations** — comparable to the 2.0 sd entry threshold itself.
+A strategy that fades deviations from a rolling mean is then systematically positioned
+against the direction the level is travelling. A 56% slower local clock does not turn
++0.69 into -0.43. A level that walks past your entry band does.
+
+Meanwhile the legs themselves are fine: beta drifted 7.8% and refit R-squared is still
+0.81. **The pair still co-moves. It just stopped being tethered.**
+
+### The discriminator I wrote was ambiguous, and that is the methodological finding
+
+The 15:55 amendment said "half-life" without saying *which* half-life. Measured on short
+windows it barely moved; measured over the whole period it went to infinity. Those point
+to different verdicts, and the word was doing two jobs at once. The drift measurement
+that settles it **was added after seeing the conflict, not declared in advance** — noted
+here rather than presented as though it had been planned.
+
+That is worth more than the KO/PEP result itself. Pre-registering a discriminator is the
+right instinct; it does not protect you if the quantity you pre-registered is ambiguous
+on exactly the axis that turns out to matter. A spread can revert fast to where it has
+recently been while never returning to where it started, and a single number called
+"half-life" cannot distinguish those.
+
+**The 15:55 prediction of (b) with a component of (c) was wrong on both counts.** The
+long-run relationship broke, which is (a); and the in-sample performance is explained by
+that rather than being unreal, so there is no (c) component.
+
+### What it means for the project as a whole
+
+This is the cleanest statement the day produced of *why* pairs trading is hard. The
+usual failure story is "the relationship broke", which sounds like a company event you
+could have seen coming. What actually happened to KO and PEP is subtler and far more
+common: nothing visibly broke, the two stocks still move together, and the spread still
+oscillates — but the level it oscillates around quietly stopped being a constant. Every
+diagnostic that looks at short windows says the pair is fine. Only the long-run test
+catches it, and the long-run test is exactly the one that needs decades of data to have
+any power.
+
+---
+
 ## 17. What I would do with more time
 
 1. **Pre-register the regime filter and test it on fresh data.** Phase 3 found a strong,

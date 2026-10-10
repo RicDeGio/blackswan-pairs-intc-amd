@@ -39,6 +39,12 @@ Four things I would have missed by stopping at the headline number:
   **+543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive**, and then
   **−24.9% out-of-sample at Sharpe −0.43** — worse than the pair that never looked
   convincing. *A reviewer shown only the in-sample panel would fund it.*
+- **And the reason is not the one anyone reaches for.** KO and PEP still co-move: β
+  drifted 7.8%, refit R² is 0.81, the spread still reverts locally in 35 days. What
+  stopped is the *anchoring* — the level drifted +0.141 sd/year out-of-sample against
+  −0.009 in-sample, carrying it 1.7 sd over the period, comparable to the 2.0 sd entry
+  band. Nothing broke; the mean just stopped being a constant. **Every short-window
+  diagnostic says the pair is fine.**
 
 ## Method choices
 
@@ -90,11 +96,11 @@ and 18 trials; the study pair's access count stays at three.
 ## With more time
 
 Pre-register the Phase 3 regime filter — the one promising finding, a +0.768 Sharpe gap
-positive in 4 of 4 decades — and test it on a period nobody has looked at. Find out
-whether KO/PEP's out-of-sample collapse is the relationship breaking or the half-life
-lengthening past what a z-score can hold, which the diagnostic cannot distinguish. Use
-Engle-Granger critical values, since β was fitted on the data its residual is tested on.
-Add a borrow fee: every net figure here is optimistic.
+positive in 4 of 4 decades — and test it on a period nobody has looked at. Test whether
+level drift is detectable *before* it costs you, since the KO/PEP diagnosis says that is
+the thing to watch and every short-window measure missed it. Use Engle-Granger critical
+values, since β was fitted on the data its residual is tested on. Add a borrow fee:
+every net figure here is optimistic.
 
 ---
 

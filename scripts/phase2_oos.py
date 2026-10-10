@@ -289,8 +289,15 @@ def main() -> None:
     logger.info(
         "-> the entire positive in-sample Sharpe is one decade. The signal had "
         "already failed for 25 years INSIDE the training period, and a single "
-        "in-sample/out-of-sample split could not show that. Walk-forward would "
-        "have caught it in 1995."
+        "in-sample/out-of-sample split cannot show that."
+    )
+    logger.info(
+        "   An earlier version of this script asserted that a walk-forward would "
+        "have rejected the signal in 1995. That was a guess, and running it "
+        "(scripts/ext_walkforward.py) refuted it: a walk-forward re-fits beta and "
+        "re-picks the configuration every year, so it adapts rather than dying, and "
+        "its trailing 5-year Sharpe only turns negative for good in 2025. What it "
+        "does show is that the adaptation never helps - see the extension."
     )
 
     TABLE_DIR.mkdir(parents=True, exist_ok=True)

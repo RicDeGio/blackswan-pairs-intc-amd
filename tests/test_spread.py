@@ -226,3 +226,43 @@ def test_costs_reduce_returns(known_pair: pd.DataFrame) -> None:
     cfg = sp.run_config(known_pair, hr, entry=2.0, exit_=0.5, window=60, cost_bps=5)
     assert cfg.result.costs.sum() > 0
     assert cfg.result.returns.sum() < cfg.result.gross_returns.sum()
+
+
+# --- warm-up slicing ------------------------------------------------------
+
+def test_slice_run_uses_prior_history_for_the_zscore(known_pair: pd.DataFrame) -> None:
+    """The first day of a slice must have a defined z-score, not a NaN.
+
+    Notes
+    -----
+    Running the signal on a bare slice would blank the first ``window`` days,
+    quietly removing the start of the out-of-sample period from the test.
+    """
+    hr = sp.fit_hedge_ratio(known_pair)
+    start = known_pair.index[1200].date()
+
+    warm = sp.run_config_on_slice(known_pair, hr, 2.0, 0.5, 60, start=start)
+    bare = sp.run_config(known_pair.loc[known_pair.index.date >= start], hr, 2.0, 0.5, 60)
+
+    assert warm.result.returns.index[0].date() == start
+    assert warm.positions.notna().all()
+    # The warmed-up run can hold a position on day one; the bare one cannot.
+    assert warm.time_in_market >= bare.time_in_market
+
+
+def test_slice_run_measures_only_the_slice(known_pair: pd.DataFrame) -> None:
+    """Warm-up contributes history, never returns."""
+    hr = sp.fit_hedge_ratio(known_pair)
+    start = known_pair.index[1200].date()
+    res = sp.run_config_on_slice(known_pair, hr, 2.0, 0.5, 60, start=start)
+    assert (res.result.returns.index.date >= start).all()
+    assert len(res.result.returns) == int((known_pair.index.date >= start).sum())
+
+
+def test_slice_run_needs_enough_warmup(known_pair: pd.DataFrame) -> None:
+    """Too little history before the slice is an error, not a silent blank."""
+    hr = sp.fit_hedge_ratio(known_pair)
+    with pytest.raises(SpreadError, match="warm-up"):
+        sp.run_config_on_slice(
+            known_pair, hr, 2.0, 0.5, 60, start=known_pair.index[10].date()
+        )

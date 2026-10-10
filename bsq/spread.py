@@ -593,3 +593,79 @@ def rolling_adf(spread: pd.Series, window: int, step: int = 1) -> pd.DataFrame:
         rows.append({"adf_stat": float(stat), "adf_p": float(pvalue)})
         idx.append(s.index[end - 1])
     return pd.DataFrame(rows, index=pd.DatetimeIndex(idx, name=s.index.name))
+
+
+def run_config_on_slice(
+    prices: pd.DataFrame,
+    hr: HedgeRatio,
+    entry: float,
+    exit_: float,
+    window: int,
+    start: date,
+    cost_bps: float = DEFAULT_COST_BPS,
+) -> ConfigResult:
+    """Run a configuration over a slice, warmed up on the history before it.
+
+    Parameters
+    ----------
+    prices
+        Price frame covering both the warm-up history and the slice.
+    hr
+        Hedge ratio, estimated elsewhere.
+    entry, exit_
+        Z-score thresholds.
+    window
+        Lookback for the rolling z-score statistics.
+    start
+        First date of the slice being measured. Everything before it is
+        warm-up and contributes no return.
+    cost_bps
+        One-way transaction cost in basis points.
+
+    Returns
+    -------
+    ConfigResult
+        Backtest over the slice only, with trade statistics counted over the
+        slice only.
+
+    Raises
+    ------
+    SpreadError
+        If the warm-up history is shorter than the z-score window.
+
+    Notes
+    -----
+    Needed for the out-of-sample run. On the first day of the out-of-sample
+    period a 60-day z-score needs the 60 days before it, which lie in the
+    in-sample period. Using them is not look-ahead -- they are history as of
+    that date, and a trader standing there would have them -- but computing
+    the z-score from scratch on the slice would silently blank the first
+    ``window`` days instead, which is a different and worse kind of wrong.
+
+    State carries across the boundary too: a position open on the last day of
+    the warm-up is still open on the first day of the slice, which is what
+    would actually have happened.
+    """
+    warmup = prices.loc[prices.index.date < start]
+    if len(warmup) < window:
+        raise SpreadError(
+            f"need {window} warm-up rows before {start}, have {len(warmup)}"
+        )
+
+    spread_all = build_spread(prices, hr)
+    z_all = zscore(spread_all, window)
+    pos_all = positions(z_all, entry, exit_)
+    weights_all = spread_weights(pos_all, hr)
+
+    mask = prices.index.date >= start
+    result = run_backtest(
+        weights_all.loc[mask], prices=prices.loc[mask], cost_bps=cost_bps, lag=1
+    )
+
+    pos = pos_all.loc[mask]
+    prior = pos_all.shift(1).fillna(0.0).loc[mask]
+    opened = int(((pos != 0) & (prior == 0)).sum())
+    return ConfigResult(
+        entry=entry, exit_=exit_, window=window, result=result,
+        positions=pos, n_trades=opened, time_in_market=float((pos != 0).mean()),
+    )

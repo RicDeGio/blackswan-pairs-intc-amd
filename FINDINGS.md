@@ -501,6 +501,55 @@ Recorded because a pre-registration is worth only what its deviations are worth.
 
 ---
 
+## 18. Extension — KO/PEP as a method control
+
+Identical code, identical window (1980-03-17 to 2014-12-31), identical settings. The
+only thing that differs is which two tickers went in.
+
+| | KO/PEP (control) | INTC/AMD (study) |
+|---|---|---|
+| beta | 1.0170 | 0.6939 |
+| **R-squared** | **0.9724** | 0.0699 |
+| **ADF p-value** | **0.2108** | 0.9449 |
+| **Half-life** | **380 days** | 14,277 days |
+| **Mean crossings** | **113** | 5 |
+| Spread sd | 0.2543 | 1.6685 |
+
+**Why this was worth the hour.** The INTC/AMD result on its own is ambiguous between
+*this pair is not cointegrated* and *this pipeline would find nothing anywhere*. The data
+cannot separate those, and they have very different implications. Running the same code
+on the canonical textbook pair does separate them: **14x on R-squared, 23x on crossings,
+37x on half-life.** The instrument detects structure when structure is there, so
+INTC/AMD's negative result is a property of INTC/AMD.
+
+**The gate closed, as declared.** The 15:30 amendment required ADF p < 0.05 *and*
+half-life < 252 days before any backtest. Both failed (0.2108 and 380 days), so no
+backtest was run. That is the pre-registered outcome rather than a gap: a spread can be
+statistically stationary and still revert too slowly to trade on a z-score, so the
+two-condition gate was there precisely to stop a marginal p-value from licensing a
+strategy.
+
+**The more interesting half.** Even the textbook pair does not clear a 5% stationarity
+test over thirty-five years. p = 0.2108. The control ranks the two pairs correctly while
+saying that long-run equity cointegration is fragile even in the canonical example — a
+better reason to be sceptical of the whole approach than anything INTC/AMD alone could
+show. It also means my framing of KO/PEP as "the pair that works" would have been wrong;
+it is the pair that works *better*, which is not the same claim.
+
+**Trial accounting, stated rather than assumed.** KO/PEP is a different hypothesis about
+a different pair, not another attempt at the INTC/AMD hypothesis. The Deflated Sharpe for
+INTC/AMD still discounts **18** trials and is not recomputed against an inflated total.
+The test for multiplicity is whether a run could have been selected as the reported
+result; none of these could, because that result was frozen at 10:17:50 and run
+out-of-sample at 11:13:12.
+
+**Context, not control.** KO/PEP has data from 1972, eight years more than INTC/AMD. On
+its own full in-sample window (10,743 days) it gives R-squared 0.9796, ADF p 0.1688,
+half-life 383 days, 161 crossings — slightly better, same conclusion. The control uses
+the matched window because changing two things at once measures neither.
+
+---
+
 ## 17. What I would do with more time
 
 1. **Pre-register the regime filter and test it on fresh data.** Phase 3 found a strong,

@@ -476,3 +476,50 @@ Concretely: **in-sample net Sharpe below +0.1402**, out-of-sample still at or be
 and turnover above the static version's 13.7x. If instead the Kalman version is clearly
 better, that would be evidence of a drifting relationship the static fit was missing, and
 I would have to revisit the Phase 3 conclusion rather than explain it away.
+
+### 2026-10-10 15:45 CEST — Overriding my own gate on KO/PEP, at the user's direction
+
+**The gate said no and I am running it anyway. That is recorded here, not glossed.**
+
+The 15:30 amendment made the KO/PEP backtest conditional on ADF p < 0.05 *and* half-life
+< 252 days. Both failed: 0.2108 and 380 days. Under the rule as written, the diagnostic
+was the result and no backtest should follow. The user has directed that the full
+pipeline be run. I am doing it, and this amendment exists so that nobody — including me
+in an hour — can read the result as though the gate had opened.
+
+**What changes, and what does not.** What changes is the *purpose*. The gate existed to
+stop a marginal diagnostic from licensing a strategy search, and that remains the right
+default. But there is a second question the gate's own logic raises and cannot answer:
+
+> I asserted that a spread with ADF p = 0.21 and a 380-day half-life is not tradeable.
+> **Is that assertion true?**
+
+Running the full pipeline on KO/PEP tests *my gate*, not the market. If the gate's logic
+is sound, KO/PEP should fail out-of-sample too, despite looking 14x to 37x healthier on
+every descriptive measure. If instead it works, the gate was too strict and I will say so
+— that is a finding about my own method, which is worth more than another confirmation.
+
+**What does not change: this is not a hunt for a pair that works.** INTC/AMD remains the
+study. KO/PEP remains a control. If KO/PEP turns out profitable out-of-sample, it is
+**not** the headline, it is a result obtained past a closed gate by someone who had
+already seen the diagnostic, and it will be labelled that way wherever it appears.
+
+**Discipline applied unchanged.**
+
+- The same eighteen configurations: entry {1.5, 2.0, 2.5} × exit {0.0, 0.5} × window
+  {60, 120, 250}. No others. Logged under `sample="IS_KOPEP"`.
+- The same selection rule: highest in-sample net Sharpe, applied mechanically.
+- The same split date, 2015-01-01, and the same 5 bps one-way with a one-day lag.
+- **Its own out-of-sample lock, its own freeze event, and its own unlock event**
+  (`oos_unlock_kopep`), so the INTC/AMD evidence trail stays at three accesses and the
+  two studies never pool.
+- The INTC/AMD Deflated Sharpe still discounts 18. KO/PEP gets its own, discounting its
+  own 18.
+
+**Prediction, written before running.** KO/PEP will look better than INTC/AMD in-sample
+and **still fail out-of-sample**. Specifically: in-sample net Sharpe above +0.1402, and
+out-of-sample below +0.5. The reasoning is the gate's own: a 380-day half-life cannot be
+harvested by a 60-to-250-day z-score — the signal would be entering and exiting several
+times inside a single reversion — and 5 bps on the resulting turnover will take whatever
+is left. If I am wrong and KO/PEP clears +0.5 out-of-sample, then the half-life criterion
+in my gate was badly calibrated and the writeup says so.

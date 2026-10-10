@@ -15,11 +15,10 @@ House rules baked in, so every figure matches without thinking about it:
 """
 from __future__ import annotations
 
-import numpy as np
-import pandas as pd
-
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 from .config import FIG_DIR, TRADING_DAYS

@@ -23,6 +23,7 @@ dependencies = [
     "ipykernel",
     "ipywidgets",
     "rich>=15.0.0",
+    "kaleido>=1.5.0",
 ]
 
 [project.optional-dependencies]
@@ -52,7 +53,22 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN001", "ANN201", "D103"]
 "scripts/*" = ["D103"]
-"notebooks/*" = ["D", "ANN"]
+"notebooks/00_template.ipynb" = ["D", "ANN", "F403", "F405", "E402", "F401", "B007", "I001"]
+"notebooks/*" = ["D", "ANN", "F403", "F405", "E402"]
+# Toolkit modules written before this project started, against a looser
+# standard. They are held to E/F/W/I/UP/B but not to the docstring and
+# annotation rules adopted here; rewriting ~2.7k lines of working, tested code
+# to satisfy a linter is not what today is for. Everything written for this
+# project is held to the full ruleset.
+"bsq/__init__.py" = ["D", "ANN", "F401", "I001"]
+"bsq/backtest.py" = ["D", "ANN"]
+"bsq/data.py" = ["D", "ANN"]
+"bsq/metrics.py" = ["D", "ANN"]
+"bsq/plots.py" = ["D", "ANN"]
+"bsq/report.py" = ["D", "ANN"]
+"bsq/validate.py" = ["D", "ANN"]
+"scripts/smoke_test.py" = ["D", "ANN", "F403", "F405", "B007"]
+"scripts/download_data.py" = ["D", "ANN"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -23,7 +23,7 @@ if you ever need to hand the cache to someone else.
 from __future__ import annotations
 
 import warnings
-from typing import Iterable, Sequence
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 import pandas as pd

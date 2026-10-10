@@ -68,5 +68,5 @@ def setup_logging(level: int = logging.INFO) -> None:
         fmt = "%(asctime)s %(levelname)-7s %(name)s | %(message)s"
 
     logging.basicConfig(level=level, format=fmt, datefmt="%H:%M:%S", handlers=handlers, force=True)
-    logging.getLogger("yfinance").setLevel(logging.WARNING)
-    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    for noisy in ("yfinance", "urllib3", "kaleido", "choreographer", "logistro", "asyncio"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)

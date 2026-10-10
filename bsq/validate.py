@@ -127,7 +127,7 @@ def param_sweep(
     combos = list(product(*(param_grid[k] for k in keys)))
     rows = []
     for i, combo in enumerate(combos, 1):
-        params = dict(zip(keys, combo))
+        params = dict(zip(keys, combo, strict=True))
         if progress:
             print(f"  [{i}/{len(combos)}] {params}", flush=True)
         try:
@@ -199,7 +199,7 @@ def walk_forward_optimize(
     for fold, (train_idx, test_idx) in enumerate(splits, 1):
         best, best_score, best_is = None, -np.inf, None
         for combo in combos:
-            params = dict(zip(keys, combo))
+            params = dict(zip(keys, combo, strict=True))
             try:
                 res = build_fn(train_idx, **params)
             except Exception:

@@ -550,6 +550,66 @@ the matched window because changing two things at once measures neither.
 
 ---
 
+## 19. Extension - Kalman filter for a time-varying hedge ratio
+
+Same question as the walk-forward, asked at a third frequency. The static fit never
+updates beta; the walk-forward updated it annually; the Kalman filter updates it every
+day. Everything else identical to the frozen configuration, so beta estimation is the
+only variable. delta = 1e-4 from the literature rather than tuned, observation variance
+and initial state from the in-sample OLS fit.
+
+| | in-sample | out-of-sample | turnover |
+|---|---|---|---|
+| static OLS | +0.1402 | -0.0175 | 13.7x |
+| Kalman + 60-day rolling z | +0.0381 | **+0.1902** | 14.3x |
+| Kalman + own forecast sd | never opens a position | - | - |
+
+Filtered beta runs **-0.300 to 1.198** against a static 0.694, and is negative on 1% of
+days; those days are forced flat rather than hedged backwards.
+
+### The prediction did not hold, and the first verdict was self-serving
+
+The 15:35 prediction had three parts. The first implementation checked only the
+in-sample one and printed "held". That is precisely the failure this project is about,
+and it is now scored part by part:
+
+| Claim | Outcome |
+|---|---|
+| in-sample below +0.1402 | HELD (+0.038) |
+| turnover above 13.7x | HELD (14.3x) |
+| out-of-sample at or below zero | **FAILED** (+0.190) |
+
+**2 of 3, so it did not hold.** The out-of-sample figure is reported with its context
+rather than buried or celebrated: one standard error on a Sharpe over 11.7 years is
+about **0.29**, so +0.190 is not distinguishable from zero. More to the point, the two
+samples **disagree about the sign** of the improvement - in-sample says adapting beta
+hurts, out-of-sample says it helps. Two samples disagreeing on sign is what noise looks
+like, and that is the reading, not a point for either side.
+
+### The canonical formulation refusing to trade is a result
+
+`e_t / sqrt(S_t)` opens no position in 46 years. The observation variance inherited from
+the in-sample OLS residuals is **2.78**, a direct consequence of R-squared 0.07, so the
+filter's own forecast variance declares every deviation to be inside expected noise and
+the z-score peaks at 0.97 against an entry of 1.5. The canonical version declines to
+trade a pair with no relationship - arguably better behaviour than the rolling-window
+version, which happily trades it 332 times.
+
+---
+
+## 20. Extensions not run, and why
+
+Not a time question: this was decided at 15:40 with hours of the window left.
+
+**A basket of 3+ assets.** Widening a spread presumes a two-asset spread worth widening.
+With ADF p = 0.944 there is none, so a basket would quietly substitute a different
+hypothesis while looking like an extension of this one, and whatever it returned could
+not be attributed to anything this study established. It is the least informative of the
+four extensions given what the core found. Padding the deliverable with it would have
+worked against the criterion the brief says it weighs most.
+
+---
+
 ## 17. What I would do with more time
 
 1. **Pre-register the regime filter and test it on fresh data.** Phase 3 found a strong,

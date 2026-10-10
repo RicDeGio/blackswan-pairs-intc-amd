@@ -68,20 +68,49 @@ first run, not bolted on. The walk-forward was chosen because the out-of-sample 
 had claimed a walk-forward would have rejected the signal in 1995; running it refuted
 that, and the retraction is in the script that made the claim.
 
-**Ran — a second pair, KO/PEP, as a method control.** See below. It is not an attempt to
-find a pair that works.
+**Ran — a second pair, KO/PEP, as a method control.** The most valuable hour of the day.
+The INTC/AMD result alone cannot distinguish *this pair is not cointegrated* from *this
+pipeline finds nothing anywhere*. Identical code, identical window, only the tickers
+differ:
 
-**Not run — Kalman filter.** Not a time constraint: the walk-forward already answers the
-question it would ask. Re-estimating β *annually* made things worse (+0.075 stitched
-against +0.140 static), and a Kalman filter re-estimates it continuously. Running it
-would most likely add a third confirmation of a point already made twice, and I would
-rather leave one clean question open than pad the deliverable.
+| | KO/PEP (control) | INTC/AMD (study) |
+|---|---|---|
+| R² | **0.9724** | 0.0699 |
+| ADF p | **0.2108** | 0.9449 |
+| Half-life | **380 days** | 14,277 days |
+| Mean crossings | **113** | 5 |
 
-**Not run — a basket of 3+ assets.** Building a wider spread is only interesting if a
-two-asset spread exists to improve on. Here the two-asset relationship is absent, with
-ADF p = 0.944, so a basket would be testing a different hypothesis under the appearance
-of extending this one. It is the least informative of the four given what the core
-established.
+The instrument separates them by 14×, 23× and 37×, so **INTC/AMD's negative result is a
+property of INTC/AMD.** A gate fixed in advance — ADF p < 0.05 *and* half-life < 252 days
+— failed on both, so no backtest followed; that was the pre-registered outcome, not a
+gap. The more interesting half: **even the textbook pair does not clear a 5%
+stationarity test over 35 years.** Calling KO/PEP "the pair that works" would have been
+wrong; it is the pair that works *better*.
+
+**Ran — Kalman filter.** Static β never updates, the walk-forward updated annually, the
+Kalman updates daily — the same question at three frequencies.
+
+| | in-sample | out-of-sample |
+|---|---|---|
+| static OLS | +0.1402 | −0.0175 |
+| Kalman + 60d z | +0.0381 | **+0.1902** |
+| Kalman + own forecast sd | never opens a position | — |
+
+My prediction scored 2 of 3 and therefore **did not hold**: I said out-of-sample would be
+at or below zero and it came in at +0.190. Context before anyone reads into it — one
+standard error on a Sharpe over 11.7 years is about 0.29, and the two samples disagree
+about the *sign* of the improvement. Two samples disagreeing on sign is what noise looks
+like. The canonical formulation never trading is itself a result: with observation
+variance 2.78 inherited from R² = 0.07, the filter's own forecast variance says every
+deviation is inside expected noise, so it declines to trade a pair with no relationship.
+
+**Not run — a basket of 3+ assets. Time was available; I skipped it on the merits.** At
+15:40 with hours left I chose not to, because widening a spread presumes a two-asset
+spread worth widening. With ADF p = 0.944 there is none, so a basket would quietly swap
+in a different hypothesis while looking like an extension of this one — and whatever it
+returned, I could not have attributed it to anything this study established. It is the
+least informative of the four given what the core found, and padding the deliverable
+with it would have worked against the thing the brief says it weighs most.
 
 ## With more time
 

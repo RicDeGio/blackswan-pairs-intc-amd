@@ -47,15 +47,22 @@ have caught the failure in 1995 (it adapts rather than dying; the stop year is 2
 
 ## Honesty notes
 
-Six predictions written before the matching computation: two correct, two wrong, two
-partial (`FINDINGS.md §15`). The out-of-sample period was accessed three times — once for
-the run, twice to regenerate report text with no parameter changed — all logged. The
-registry was reset once after a crash, itself an event. **Condition (2) passes and should
-not count:** I wrote a sign test with no magnitude, and +0.03 over 35 years is
-indistinguishable from zero. Discovering that by having it *pass* is the most useful
-thing the pre-registration did. The lock is a speed bump, not a sandbox: `load_pair()`
-returns the full history, so what it provides is evidence, not proof. Four deviations in
-`FINDINGS.md §16`.
+Eight predictions written before the matching computation; three held outright
+(`FINDINGS.md §15`). **Condition (2) passes and should not count:** I wrote a sign test
+with no magnitude, and +0.03 over 35 years is indistinguishable from zero — discovering
+that by having it *pass* is the most useful thing the pre-registration did. The Kalman
+verdict was self-serving on its first pass, scoring only the part of the prediction that
+held; it now scores all three. Every re-run is in the log rather than tidied away: three
+out-of-sample accesses (one real, two regenerating report text with no parameter
+changed), one registry reset after a crash, six KALMAN rows for two configurations. The
+lock is a speed bump, not a sandbox — `load_pair()` returns the full history — so what
+it provides is evidence, not proof. Deviations in `FINDINGS.md §16`.
+
+**Trial accounting across studies.** The INTC/AMD Deflated Sharpe discounts **18**
+trials and is not recomputed against the KO/PEP or Kalman runs. Those are different
+hypotheses, not further attempts at this one, and the test for multiplicity is whether
+a run could have been selected as the reported result. None could: that result was
+frozen at 10:17:50 and run out-of-sample at 11:13:12, before either existed.
 
 ## Extensions: what I ran, and what I deliberately did not
 
@@ -68,49 +75,30 @@ first run, not bolted on. The walk-forward was chosen because the out-of-sample 
 had claimed a walk-forward would have rejected the signal in 1995; running it refuted
 that, and the retraction is in the script that made the claim.
 
-**Ran — a second pair, KO/PEP, as a method control.** The most valuable hour of the day.
-The INTC/AMD result alone cannot distinguish *this pair is not cointegrated* from *this
-pipeline finds nothing anywhere*. Identical code, identical window, only the tickers
-differ:
-
-| | KO/PEP (control) | INTC/AMD (study) |
-|---|---|---|
-| R² | **0.9724** | 0.0699 |
-| ADF p | **0.2108** | 0.9449 |
-| Half-life | **380 days** | 14,277 days |
-| Mean crossings | **113** | 5 |
-
-The instrument separates them by 14×, 23× and 37×, so **INTC/AMD's negative result is a
-property of INTC/AMD.** A gate fixed in advance — ADF p < 0.05 *and* half-life < 252 days
-— failed on both, so no backtest followed; that was the pre-registered outcome, not a
-gap. The more interesting half: **even the textbook pair does not clear a 5%
-stationarity test over 35 years.** Calling KO/PEP "the pair that works" would have been
-wrong; it is the pair that works *better*.
+**Ran — KO/PEP as a method control**, the most valuable hour of the day. The INTC/AMD
+result alone cannot distinguish *this pair is not cointegrated* from *this pipeline finds
+nothing anywhere*. Identical code and window, only the tickers differ: R² 0.972 vs 0.070,
+ADF p 0.211 vs 0.945, half-life 380 days vs 14,277, crossings 113 vs 5. The instrument
+separates them by 14×, 23× and 37×, so **INTC/AMD's negative result is a property of
+INTC/AMD.** A gate fixed in advance (ADF p < 0.05 *and* half-life < 252 days) failed on
+both, so no backtest followed — the pre-registered outcome, not a gap. And the more
+interesting half: **even the textbook pair does not clear a 5% stationarity test over 35
+years.** It is the pair that works *better*, not the pair that works.
 
 **Ran — Kalman filter.** Static β never updates, the walk-forward updated annually, the
-Kalman updates daily — the same question at three frequencies.
+Kalman updates daily: the same question at three frequencies. In-sample +0.038 against
+the static +0.140; out-of-sample +0.190 against −0.018. My prediction scored **2 of 3 and
+therefore did not hold** — I said out-of-sample would be at or below zero. One standard
+error on a Sharpe over 11.7 years is 0.29, and the two samples disagree about the *sign*
+of the improvement, which is what noise looks like. The canonical `e/√S` formulation
+never opens a position at all: with observation variance 2.78 inherited from R² = 0.07,
+the filter's own forecast variance says every deviation is inside expected noise.
 
-| | in-sample | out-of-sample |
-|---|---|---|
-| static OLS | +0.1402 | −0.0175 |
-| Kalman + 60d z | +0.0381 | **+0.1902** |
-| Kalman + own forecast sd | never opens a position | — |
-
-My prediction scored 2 of 3 and therefore **did not hold**: I said out-of-sample would be
-at or below zero and it came in at +0.190. Context before anyone reads into it — one
-standard error on a Sharpe over 11.7 years is about 0.29, and the two samples disagree
-about the *sign* of the improvement. Two samples disagreeing on sign is what noise looks
-like. The canonical formulation never trading is itself a result: with observation
-variance 2.78 inherited from R² = 0.07, the filter's own forecast variance says every
-deviation is inside expected noise, so it declines to trade a pair with no relationship.
-
-**Not run — a basket of 3+ assets. Time was available; I skipped it on the merits.** At
-15:40 with hours left I chose not to, because widening a spread presumes a two-asset
-spread worth widening. With ADF p = 0.944 there is none, so a basket would quietly swap
-in a different hypothesis while looking like an extension of this one — and whatever it
-returned, I could not have attributed it to anything this study established. It is the
-least informative of the four given what the core found, and padding the deliverable
-with it would have worked against the thing the brief says it weighs most.
+**Not run — a basket of 3+ assets. Time was available; I skipped it on the merits.**
+Widening a spread presumes a two-asset spread worth widening, and ADF p = 0.944 says
+there is none, so a basket would substitute a different hypothesis while looking like an
+extension of this one. Whatever it returned could not be attributed to anything this
+study established.
 
 ## With more time
 

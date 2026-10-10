@@ -19,6 +19,15 @@ Beyond the brief I added a fine-grained parameter sensitivity scan, because the 
 had declared moved the thresholds in steps too coarse to answer the question the brief
 actually asks — about *small* changes.
 
+**How many things I tried: eighteen, and they were written down before any data was
+loaded.** Entry, exit and lookback thresholds, three values by two by three. No others.
+Every run in the project writes itself to `outputs/experiments.sqlite` as it happens, so
+that count is a query a reviewer can run rather than a number I am asking anyone to take
+on trust, and the deflated Sharpe discounts those eighteen rather than a convenient
+subset. The later extensions — a second pair, a Kalman filter — are logged separately,
+because a different pair is a different hypothesis and pooling them would inflate the
+very count this is meant to make honest.
+
 ## Method choices, where there was one
 
 **The pair.** INTC/AMD, fixed before looking at any data, on the only criterion available

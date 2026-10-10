@@ -5,6 +5,11 @@
 The assistant was **Claude Opus (Claude Code, desktop app)**, used continuously through
 the twelve-hour window.
 
+The brief asks for three things: what I asked it to do, what I checked myself, and where
+I overrode or corrected it. They map onto the sections below — section 1 covers the first
+two, since what I checked is mostly *how* I caught what I caught, and section 3 covers
+the third from the other direction, by listing what it got wrong.
+
 This document separates three things, because conflating them would misrepresent how the
 day went: **what I directed or caught**, **what the assistant did on its own
 initiative**, and **where it was wrong**. The short version is that the assistant wrote

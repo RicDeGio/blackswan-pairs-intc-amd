@@ -7,6 +7,10 @@ A one-day pairs study on Intel and AMD. The short version is in
 −0.0175 against +0.1402 in-sample, a bootstrap null p-value of 0.708, and an
 in-sample/out-of-sample parameter-surface correlation of −0.220.
 
+**And the sharper one:** the same pipeline on KO/PEP, the textbook cointegrated pair,
+returns +543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive — then
+−24.9% out-of-sample. The better-looking pair failed harder.
+
 ---
 
 ## Start here
@@ -43,6 +47,9 @@ figures and tables:
 | 4 | `scripts/phase4_short_interest.py` | short interest — needs the unlock | `phase4_*.{html,png}` |
 | — | `scripts/phase2_sensitivity.py` | fine parameter sensitivity, post-freeze | `phase2_sensitivity_fine.*` |
 | — | `scripts/ext_walkforward.py` | extension: rolling walk-forward | `ext_walkforward.*` |
+| — | `scripts/ext_kalman.py` | extension: time-varying hedge ratio | `ext_kalman.*` |
+| — | `scripts/ext_control_kopep.py` | extension: KO/PEP method control | `ext_control_kopep.*` |
+| — | `scripts/ext_kopep_pipeline.py` | extension: KO/PEP full pipeline, past a closed gate | `ext_kopep_pipeline.*` |
 
 **The order is not the brief's order, deliberately.** Phase 5 runs before the unlock
 because the bootstrap only needs in-sample returns and settles one pre-registered
@@ -120,7 +127,14 @@ out-of-sample confirmation run — and an event log of every irreversible step:
 12:10-12:16   sensitivity_scan        1,218 post-freeze runs, not selection trials
 12:27-12:28   walkforward_extension   29 folds
 12:29:02 UTC  oos_unlock              re-run to correct a claim, no parameter changed
+13:29:46 UTC  method_control          KO/PEP diagnostic; gate closed
+13:50-13:51   is_freeze_kopep         the control's own freeze
+              oos_unlock_kopep        the control's own unlock, separate by design
 ```
+
+The control study carries its own event kinds so the study pair's access count stays at
+three. A second study sharing `oos_unlock` would have made the one number the whole
+design exists to support unreadable.
 
 **The freeze precedes the first unlock by three hours.** That is the claim the whole
 design exists to make checkable, and it is checkable by anyone with the file rather than

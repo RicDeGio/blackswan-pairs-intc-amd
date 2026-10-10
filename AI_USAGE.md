@@ -329,6 +329,32 @@ registry so the INTC/AMD trial count stays 18; the reasoning for why a different
 not a further attempt at the same hypothesis is written out in the writeup rather than
 left implicit.
 
+### 15:45-15:55 - Overriding my own gate
+
+**I told it to run the KO/PEP backtest even though the gate I had set said no.** It
+flagged the conflict before writing any code rather than just complying, which is what I
+wanted: the gate failed on both conditions, so running it anyway changes what the result
+means. We handled it the same way as everything else - an amendment that says plainly
+that the gate said no and I overrode it, plus a restated purpose. The question stopped
+being "is KO/PEP profitable" and became "was my gate's logic right", which is a test of
+the method rather than a search for a strategy.
+
+**What I required of the override.** Its own lock, its own freeze event and its own
+unlock event, so the INTC/AMD access count could not be inflated by a control study. It
+added a `study` parameter to the lock for that, with tests. The study pair's count stayed
+at three, which it would not have done if we had reused the same event kind.
+
+**The result justified the detour and I did not expect it to.** KO/PEP in-sample is
++543% at Sharpe 0.69 with all eighteen configurations positive; out-of-sample it is
+-24.9% at -0.43, worse than the pair that never looked convincing. That inversion is a
+stronger argument than anything INTC/AMD produced alone, and it only exists because the
+gate got overridden - which is worth noting, since the gate was also right.
+
+**Registry hygiene I insisted on.** After a cosmetic figure fix the pipeline needed
+re-running, which would have left 36 rows for 18 configurations. I had it delete the
+KO/PEP rows and re-run once cleanly, then log an event saying it had done so - the same
+treatment as the 10:17 reset. The INTC/AMD rows were never touched.
+
 ### 14:40-15:00 - Deliverables
 
 Writeup, README and this disclosure. I kept the writeup to half a page as the brief asks;

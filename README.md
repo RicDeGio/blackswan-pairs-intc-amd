@@ -28,7 +28,19 @@ returns +543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive �
 
 ```bash
 uv sync
-.venv/Scripts/python.exe scripts/fetch_pair.py     # once: downloads 1980-today
+```
+
+**The data is already here.** `data/raw/` ships the pair histories, the short-interest
+pull and the bootstrap nulls, so every script runs without touching the network. That is
+deliberate for Phase 4: the Nasdaq endpoint serves a **rolling twelve months**, so
+re-fetching it next month returns a different window and different numbers. The pickle
+is the only thing that keeps those figures reproducible.
+
+To re-fetch from scratch anyway:
+
+```bash
+.venv/Scripts/python.exe scripts/fetch_pair.py          # INTC/AMD, 1980-today
+.venv/Scripts/python.exe scripts/fetch_pair.py KO PEP   # the control pair
 ```
 
 Then, in order. Each script is standalone, prints its own numbers, and writes its
@@ -37,6 +49,7 @@ figures and tables:
 | # | Script | Phase | Produces |
 |---|---|---|---|
 | 0 | `scripts/fetch_pair.py` | data | `data/raw/pair_INTC_AMD*.pkl` |
+| 0 | `scripts/fetch_pair.py KO PEP` | data for the control | `data/raw/pair_KO_PEP*.pkl` |
 | 0 | `scripts/data_quality.py` | data | `data_quality.md` — 21 integrity checks |
 | 1 | `scripts/phase1_eda.py` | prices, ratio, correlation | `phase1_overview.*` |
 | 2a | `scripts/phase2_spread.py` | hedge ratio, ADF, half-life | `phase2_spread.*` |
@@ -50,6 +63,7 @@ figures and tables:
 | — | `scripts/ext_kalman.py` | extension: time-varying hedge ratio | `ext_kalman.*` |
 | — | `scripts/ext_control_kopep.py` | extension: KO/PEP method control | `ext_control_kopep.*` |
 | — | `scripts/ext_kopep_pipeline.py` | extension: KO/PEP full pipeline, past a closed gate | `ext_kopep_pipeline.*` |
+| — | `scripts/ext_kopep_diagnosis.py` | extension: why the control collapsed | `ext_kopep_diagnosis.*` |
 
 **The order is not the brief's order, deliberately.** Phase 5 runs before the unlock
 because the bootstrap only needs in-sample returns and settles one pre-registered
@@ -62,7 +76,7 @@ running it earlier would have been a back-door look. Both moves are recorded in
 `outputs/experiments.sqlite` to start a clean record.
 
 ```bash
-.venv/Scripts/python.exe -m pytest tests/ -q    # 56 tests
+.venv/Scripts/python.exe -m pytest tests/ -q    # 69 tests
 .venv/Scripts/python.exe -m ruff check .
 ```
 
@@ -88,21 +102,25 @@ bsq/
   validate.py         walk-forward splits, sweeps, bootstrap        <- pre-existing
   data.py, plots.py, report.py, config.py                           <- pre-existing
 
-scripts/              one per phase, in the table above
-tests/                56 tests
+scripts/              one per phase, in the table above - nothing else
+tests/                69 tests
 outputs/
   figures/            11 figures, HTML (interactive) + PNG
   tables/             10 markdown tables, with CSVs beside them
   experiments.sqlite  THE AUDIT TRAIL - see below
-  _prior_toolkit/     outputs of the pre-existing toolkit's smoke test, kept not deleted
-data/raw/             pickled checkpoints (gitignored, regenerable)
+_prior_session/       everything predating the task, kept not deleted - see its README
+data/raw/             the checkpoints this study depends on, tracked on purpose
+                      (the 160 MB generic ticker cache is not)
 ```
 
 The modules marked *pre-existing* are a generic cross-sectional toolkit built in an
 earlier session, before this task was known. Nothing in it was written for pairs trading;
-`pairs.py`, `spread.py`, `simulate.py`, `shortinterest.py`, `registry.py` and
-`figures.py` are this project. The pre-existing modules are held to a looser lint
-standard, and `pyproject.toml` says which and why.
+`pairs.py`, `spread.py`, `simulate.py`, `shortinterest.py`, `kalman.py`, `registry.py`
+and `figures.py` are this project. The pre-existing modules are held to a looser lint
+standard, and `pyproject.toml` says which and why. Everything else that predates the
+task — preparation notes, a template notebook, the toolkit's smoke test and its
+outputs — sits in `_prior_session/` with its own README, kept rather than deleted but
+out of the way.
 
 ---
 

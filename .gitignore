@@ -2,11 +2,24 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-# outputs/ IS tracked: the figures, tables and experiments.sqlite are
-# deliverables. experiments.sqlite is the evidence of how many
-# configurations were run and when the out-of-sample period was unlocked.
+.pytest_cache/
+.ruff_cache/
 .env
 
-# Cached market data: large, binary and fully regenerable with
-#   python scripts/download_data.py
-data/raw/
+# The generic 597-ticker cache: ~160 MB, belongs to the pre-existing toolkit,
+# and is regenerable with _prior_session/download_data.py. Only used here once,
+# as an independent cross-check in the data-quality audit.
+data/raw/*.pkl
+
+# ...but the checkpoints this study depends on ARE tracked, deliberately.
+# The pair histories are small, and the short-interest endpoint serves a
+# ROLLING twelve months: re-running it next month returns a different window
+# and different numbers, so shipping the pickle is the only way the Phase 4
+# figures stay reproducible. The bootstrap nulls are kept so a reviewer can
+# re-render Phase 5 without a two-minute resample.
+!data/raw/pair_INTC_AMD.pkl
+!data/raw/pair_INTC_AMD_raw.pkl
+!data/raw/pair_KO_PEP.pkl
+!data/raw/pair_KO_PEP_raw.pkl
+!data/raw/short_interest_INTC_AMD.pkl
+!data/raw/phase5_null_*.pkl

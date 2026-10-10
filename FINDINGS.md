@@ -78,6 +78,11 @@ event. It computes no spread, signal or performance statistic on the withheld pe
 
 ## 4. Phase 1 — the raw relationship
 
+![Both legs indexed, the price ratio, and the rolling return correlation. In-sample only.](outputs/figures/phase1_overview.png)
+
+*Both legs indexed, the price ratio, and the rolling return correlation. In-sample only.*
+
+
 In-sample only, by choice: the brief invites a look at the drift "over the decades",
 which would mean plotting the withheld period. Descriptive looking is not tuning, but it
 is still looking, and abstaining costs nothing.
@@ -100,6 +105,11 @@ Phase 2 instead of assuming one — the regression has to earn its place.
 ---
 
 ## 5. Phase 2a — the spread is a random walk too
+
+![The spread crosses its own mean once in thirty-five years. The z-score below it looks like a textbook entry signal. Both panels are of the same series.](outputs/figures/phase2_spread.png)
+
+*The spread crosses its own mean once in thirty-five years. The z-score below it looks like a textbook entry signal. Both panels are of the same series.*
+
 
 OLS on in-sample log prices: **β = 0.6939, α = −0.3040, R² = 0.0699**.
 
@@ -141,6 +151,11 @@ tidy ±4 band that looks exactly like a textbook entry signal.
 
 ## 6. Phase 2b — eighteen configurations, all logged
 
+![All eighteen declared configurations, in-sample. The only structure is that shorter windows score better, which is mechanical.](outputs/figures/phase2_sensitivity.png)
+
+*All eighteen declared configurations, in-sample. The only structure is that shorter windows score better, which is mechanical.*
+
+
 Entry {1.5, 2.0, 2.5} × exit {0.0, 0.5} × window {60, 120, 250}, 5 bps one-way, one-day
 execution lag. Every run written to the registry as it happened.
 
@@ -171,6 +186,11 @@ would sit near the half-life — which here is 57 years.
 ---
 
 ## 7. Phase 3 — the relationship never settled
+
+![Rolling beta against the single static one the strategy trades, rolling R-squared, and rolling ADF p-value.](outputs/figures/phase3_stability.png)
+
+*Rolling beta against the single static one the strategy trades, rolling R-squared, and rolling ADF p-value.*
+
 
 Menu choice: **medium** (rolling hedge ratio + rolling ADF), not the simple
 rolling-correlation option, because return correlation can stay high while the level
@@ -290,6 +310,11 @@ its specification, and the time to notice a weak one is when it passes.**
 
 ## 10. Phase 5 — the procedure against its own null
 
+![The realised result against what the same procedure produces on noise. Panel B is the procedure actually followed.](outputs/figures/phase5_null.png)
+
+*The realised result against what the same procedure produces on noise. Panel B is the procedure actually followed.*
+
+
 Run **before** the unlock: the bootstrap resamples in-sample returns only, so it settles
 condition (3) without touching the withheld period. Reordering credit to the user, who
 also caught that Phase 4 had to move *after* the unlock (section 12).
@@ -323,6 +348,11 @@ more of exactly this.
 ---
 
 ## 11. The out-of-sample run
+
+![Thirty-five years in, eleven out. All of the in-sample gain is earned before 1990.](outputs/figures/phase2_oos.png)
+
+*Thirty-five years in, eleven out. All of the in-sample gain is earned before 1990.*
+
 
 Unlocked at **11:13:12 UTC**, three hours after the freeze. One configuration, once.
 
@@ -364,6 +394,11 @@ that, which makes the pre-registered design — not only the strategy — a thin
 
 ## 12. Phase 4 — short interest
 
+![The four declared tests. Panel 2 is the only tradeable one, and it is the one that loses significance.](outputs/figures/phase4_scatters.png)
+
+*The four declared tests. Panel 2 is the only tradeable one, and it is the one that loses significance.*
+
+
 Run **after** the unlock, and it had to be. The Nasdaq source serves a rolling twelve
 months, which falls entirely inside the withheld period, so analysing it against the
 spread needs data that was locked until 11:13. Running it in brief order would have been
@@ -398,6 +433,11 @@ nothing is present.
 
 ## 13. Parameter sensitivity — the brief's third bullet
 
+![609 settings on each period. The out-of-sample panel is reddest where the in-sample panel is bluest.](outputs/figures/phase2_sensitivity_fine.png)
+
+*609 settings on each period. The out-of-sample panel is reddest where the in-sample panel is bluest.*
+
+
 609 configurations on each period: entry 1.0–3.0 in steps of 0.1 crossed with the z-score
 window 20–300 in steps of 10, exit held at 0.5. Post-freeze, so nothing here revises
 anything; the Deflated Sharpe still discounts 18 trials.
@@ -423,6 +463,11 @@ in-sample panel is bluest.
 ---
 
 ## 14. Extension — rolling walk-forward
+
+![Lower panel: training Sharpe is a flat line just above +0.3 at every point in history; the year that followed swings between -1.6 and +2.7.](outputs/figures/ext_walkforward.png)
+
+*Lower panel: training Sharpe is a flat line just above +0.3 at every point in history; the year that followed swings between -1.6 and +2.7.*
+
 
 Chosen from the brief's section 6 because it tests a claim this project had already made
 on weaker evidence. Rolling 10-year train, 1-year test, 29 folds, beta and configuration
@@ -503,6 +548,11 @@ Recorded because a pre-registration is worth only what its deviations are worth.
 
 ## 18. Extension — KO/PEP as a method control
 
+![Identical code, identical window. Only the tickers differ.](outputs/figures/ext_control_kopep.png)
+
+*Identical code, identical window. Only the tickers differ.*
+
+
 Identical code, identical window (1980-03-17 to 2014-12-31), identical settings. The
 only thing that differs is which two tickers went in.
 
@@ -551,6 +601,11 @@ the matched window because changing two things at once measures neither.
 ---
 
 ## 19. Extension - Kalman filter for a time-varying hedge ratio
+
+![A hedge ratio that moves every day against one that never moves. The canonical formulation declines to trade at all.](outputs/figures/ext_kalman.png)
+
+*A hedge ratio that moves every day against one that never moves. The canonical formulation declines to trade at all.*
+
 
 Same question as the walk-forward, asked at a third frequency. The static fit never
 updates beta; the walk-forward updated it annually; the Kalman filter updates it every
@@ -612,6 +667,11 @@ worked against the criterion the brief says it weighs most.
 
 ## 21. The control pair, given the full pipeline - and the inversion
 
+![A reviewer shown only the upper panel would fund it.](outputs/figures/ext_kopep_pipeline.png)
+
+*A reviewer shown only the upper panel would fund it.*
+
+
 Run **past a gate that said no**. The 15:30 gate required ADF p < 0.05 and half-life <
 252 days before any KO/PEP backtest; it got 0.2108 and 380 days, so under the rule as
 written the diagnostic was the result. The user directed that the full pipeline be run,
@@ -670,6 +730,11 @@ the count reads 18 rather than 36 for 18 distinct configurations. Logged as
 ---
 
 ## 22. Why KO/PEP collapsed: the legs held, the level stopped standing still
+
+![Every short-window diagnostic says the pair is fine. Only the long-run test catches it.](outputs/figures/ext_kopep_diagnosis.png)
+
+*Every short-window diagnostic says the pair is fine. Only the long-run test catches it.*
+
 
 The question section 21 left open, answered. Thresholds declared at 15:55 before
 computing; all diagnostics use the in-sample beta unchanged.

@@ -72,6 +72,10 @@ convention = "numpy"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# Put the repo root on sys.path so `from bsq import ...` resolves without the
+# package being installed. Running `python -m pytest` from the root happens to
+# work without this, which is why CI caught it and local runs did not.
+pythonpath = ["."]
 
 [tool.mypy]
 python_version = "3.12"

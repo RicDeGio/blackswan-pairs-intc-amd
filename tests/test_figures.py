@@ -45,3 +45,35 @@ def test_both_legs_have_distinct_fixed_colours() -> None:
     """Colour means 'which ticker' across the whole deliverable."""
     assert set(fx.LEG_COLOUR) == {"INTC", "AMD"}
     assert fx.LEG_COLOUR["INTC"] != fx.LEG_COLOUR["AMD"]
+
+
+def test_first_axis_reference_has_no_number() -> None:
+    """Plotly spells the first axis 'x', never 'x1', and rejects 'x1'.
+
+    Notes
+    -----
+    Regression test. Three separate figures in this project crashed at render
+    time on an f-string that produced 'x1 domain' or 'y1 domain'.
+    """
+    assert fx.axis_ref(1, "x") == "x domain"
+    assert fx.axis_ref(1, "y") == "y domain"
+
+
+def test_later_axis_references_are_numbered() -> None:
+    """Every axis after the first carries its index."""
+    assert fx.axis_ref(2, "x") == "x2 domain"
+    assert fx.axis_ref(4, "y") == "y4 domain"
+
+
+def test_axis_reference_without_domain() -> None:
+    """Data-coordinate references drop the suffix."""
+    assert fx.axis_ref(1, "y", domain=False) == "y"
+    assert fx.axis_ref(3, "x", domain=False) == "x3"
+
+
+def test_axis_reference_rejects_bad_input() -> None:
+    """Zero-based indices and stray axis names are caught, not rendered."""
+    with pytest.raises(ValueError, match="one-based"):
+        fx.axis_ref(0)
+    with pytest.raises(ValueError, match="must be"):
+        fx.axis_ref(1, "z")

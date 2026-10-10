@@ -214,3 +214,44 @@ def save(fig: go.Figure, name: str, width: int = 1100) -> dict[str, Path]:
 
     logger.info("figure saved: %s", ", ".join(p.name for p in written.values()))
     return written
+
+
+def axis_ref(index: int, axis: str = "x", domain: bool = True) -> str:
+    """Build the Plotly axis reference string for a one-based subplot index.
+
+    Parameters
+    ----------
+    index
+        One-based subplot number, as ``make_subplots`` counts them.
+    axis
+        ``"x"`` or ``"y"``.
+    domain
+        Append ``" domain"`` to reference the axis's 0-1 domain rather than
+        its data coordinates.
+
+    Returns
+    -------
+    str
+        For example ``"x domain"`` for index 1 and ``"x3 domain"`` for index 3.
+
+    Raises
+    ------
+    ValueError
+        If ``index`` is below 1 or ``axis`` is not ``"x"`` or ``"y"``.
+
+    Notes
+    -----
+    Plotly numbers the first axis of a figure ``"x"``, not ``"x1"``, and
+    rejects ``"x1"`` outright. Writing the obvious f-string therefore works on
+    every subplot except the first, which is the worst possible failure mode:
+    it survives development on a multi-panel figure and crashes when the
+    annotation lands on panel one. This has cost three separate debugging
+    rounds in this project, so it is a named function with a test rather than
+    a thing to remember.
+    """
+    if index < 1:
+        raise ValueError(f"subplot indices are one-based, got {index}")
+    if axis not in ("x", "y"):
+        raise ValueError(f"axis must be 'x' or 'y', got {axis!r}")
+    name = axis if index == 1 else f"{axis}{index}"
+    return f"{name} domain" if domain else name

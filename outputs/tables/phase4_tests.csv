@@ -1,0 +1,5 @@
+test,asks,n,pearson_r,p_value,spearman_r,spearman_p,sig_raw,sig_bonferroni
+1. rel SI change vs same-fortnight spread change,"does relative positioning move with the spread, contemporaneously?",23,0.4536500795168187,0.02968955374946876,0.47727272727272735,0.021281928974200684,True,False
+"2. rel SI change vs NEXT fortnight, publication-lagged","could you have traded it? uses the publication date, not settlement",22,0.26298932064509645,0.23701396153501647,0.17334839073969513,0.4404203132347078,False,False
+3. rel SI level vs spread z-score level,is heavier relative shorting seen when the spread is stretched?,24,0.3442276578997707,0.09953261175750566,0.3478260869565217,0.09581319432361445,False,False
+4. combined SI change vs absolute spread move,does crowding coincide with bigger dislocations?,23,0.2230233482055277,0.3063586603698883,0.2391304347826087,0.2718052054570407,False,False

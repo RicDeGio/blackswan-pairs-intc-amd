@@ -198,6 +198,7 @@ def main() -> None:
     a, b = px.columns[:2]
 
     hr = spread.fit_hedge_ratio(px, log_prices=True)
+    logger.info("hedge ratio: %s", hr)
     assert hr.fit_end.isoformat() == "2014-12-31", "hedge ratio fitted past the split"
 
     s = spread.build_spread(px, hr)

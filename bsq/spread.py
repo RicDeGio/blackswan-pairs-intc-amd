@@ -140,7 +140,9 @@ def fit_hedge_ratio(
         fit_start=prices.index[0].date(), fit_end=prices.index[-1].date(),
         on_log_prices=log_prices,
     )
-    logger.info("hedge ratio: %s", hr)
+    # Debug, not info: this is called once per path inside the Phase 5
+    # bootstrap, where 600+ info lines would bury the result.
+    logger.debug("hedge ratio: %s", hr)
     return hr
 
 

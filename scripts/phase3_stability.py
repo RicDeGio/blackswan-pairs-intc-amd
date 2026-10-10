@@ -213,6 +213,7 @@ def main() -> None:
     """Measure stability, then ask whether the frozen signal notices."""
     px = pairs.in_sample(pairs.load_pair())
     hr = spread.fit_hedge_ratio(px, log_prices=True)
+    logger.info("hedge ratio: %s", hr)
     s = spread.build_spread(px, hr)
 
     logger.info("rolling hedge ratio, %d-day window every %d days...", ROLL_WINDOW, ROLL_STEP)

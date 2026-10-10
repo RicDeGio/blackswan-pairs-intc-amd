@@ -188,3 +188,54 @@ matter. I expect the latter.
 This adds **no trials** to the count in section 4: no strategy configuration outside the
 declared eighteen is evaluated. The frozen configuration is re-run on subsets of the
 same in-sample period it was already run on.
+
+### 2026-10-10 10:40 CEST — Phase 5 design, declared before running it
+
+Section 7 fixed the method (joint block bootstrap), the block length (10 trading days)
+and the number of paths (1000). It did not say *what* gets re-run on each synthetic
+path, which changes what the resulting p-value means. Fixed here, before running.
+
+**Reordering.** Phase 5 now runs **before** the out-of-sample unlock, and Phase 4
+**after** it. The bootstrap resamples in-sample returns only, so it needs nothing that
+is withheld, and it settles condition (3) without touching the locked period. Phase 4
+has the opposite constraint: the Nasdaq short-interest source covers a rolling twelve
+months, which falls entirely inside the out-of-sample window, so any analysis of it
+against the spread requires the unlock. Running Phase 4 first would have been a
+back-door look at the withheld period. Caught by the user, not by me.
+
+**Construction.** Resample blocks of 10 consecutive days from the in-sample daily
+returns of both legs, taking **the same block from both series at once**, with
+replacement, stitched to the original length and converted back to price paths from the
+same starting prices. Taking blocks jointly preserves the contemporaneous correlation
+and each leg's volatility clustering, while destroying any long-run level relationship —
+which is exactly the null being tested.
+
+**Two tests, both on the same 1000 paths.**
+
+- **Test A — the frozen configuration.** Run entry 1.5 / exit 0.5 / window 60 on each
+  synthetic path and compare the realised in-sample net Sharpe of +0.1402 against the
+  resulting distribution.
+- **Test B — the whole procedure, mirrored.** On each synthetic path, re-fit the hedge
+  ratio by OLS on that path, run all eighteen declared configurations, and keep the
+  best. Compare the realised best-of-eighteen (+0.1402) against the distribution of
+  synthetic bests.
+
+**Test B is the one that settles condition (3).** Test A asks whether one configuration
+beats noise; Test B asks whether *the procedure actually followed* — fit a beta, try
+eighteen settings, keep the winner — beats noise. The second is the honest question,
+because it is what was done. It is a bootstrap analogue of the Deflated Sharpe, and
+unlike the Deflated Sharpe it makes no distributional assumption.
+
+The hedge ratio is re-fitted per path rather than held at 0.6939, so that the synthetic
+pipeline mirrors the real one at every step including the estimation of beta.
+
+**p-value.** One-sided: the fraction of synthetic paths whose Sharpe is greater than or
+equal to the realised one. Reported for both tests.
+
+**This adds no trials.** No new configuration is evaluated on real data; the eighteen
+declared configurations are re-run on synthetic data.
+
+**Prediction, written before running:** the realised +0.1402 will sit comfortably inside
+both null distributions, with Test B's p-value somewhere around 0.3 to 0.6 — that is,
+the procedure applied to pure noise will routinely produce a best-of-eighteen Sharpe at
+or above what the real data produced. I expect condition (3) to fail.

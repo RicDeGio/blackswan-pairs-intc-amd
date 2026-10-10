@@ -610,6 +610,65 @@ worked against the criterion the brief says it weighs most.
 
 ---
 
+## 21. The control pair, given the full pipeline - and the inversion
+
+Run **past a gate that said no**. The 15:30 gate required ADF p < 0.05 and half-life <
+252 days before any KO/PEP backtest; it got 0.2108 and 380 days, so under the rule as
+written the diagnostic was the result. The user directed that the full pipeline be run,
+and the 15:45 amendment records that as an override rather than glossing it. The purpose
+changed with it: this tests **my own gate's logic**, not whether KO/PEP is profitable.
+
+| | in-sample | out-of-sample |
+|---|---|---|
+| **KO/PEP (control)** | **+0.6901** | **-0.4263** |
+| INTC/AMD (study) | +0.1402 | -0.0175 |
+
+In-sample, KO/PEP looks like a real strategy and not marginally so: Sharpe 0.69, total
+return **+543%**, equity climbing smoothly from 1 to 6.4 across thirty-five years, and
+**18 of 18 configurations positive** with a median of +0.4138. There is no ragged corner
+of the grid to be suspicious of; the whole grid works.
+
+Out-of-sample it returns **-24.9%** at Sharpe **-0.4263**. Deflated Sharpe against its
+own eighteen trials: **0.0005**.
+
+### The inversion is the most useful result in the project
+
+INTC/AMD never looked convincing. R-squared 0.07, five mean crossings in thirty-five
+years, a best-of-eighteen Sharpe of +0.14 with an 80% drawdown — anyone would have been
+suspicious. **KO/PEP looks convincing on every in-sample measure and fails harder.**
+
+> A reviewer shown only the upper panel of `ext_kopep_pipeline.png` would fund it.
+
+That is a sharper statement of the whole exercise than INTC/AMD could ever have made on
+its own. The negative result on the study pair can be dismissed as a bad pair chosen
+badly. The negative result on the control cannot: it is the canonical textbook pair, the
+in-sample evidence is overwhelming by any normal standard, and it still does not survive
+contact with data it was not fitted on.
+
+### The gate survived being overridden
+
+The 15:45 prediction held **2 of 2**: in-sample above +0.1402, out-of-sample below +0.5.
+So the criterion I nearly abandoned was right. A 380-day half-life is not harvestable by
+a 60-to-250-day z-score — the signal enters and exits several times inside a single
+reversion, and 5 bps on the resulting turnover takes what is left. **Refusing to backtest
+on that basis was the correct call, and overriding it confirmed the call rather than
+overturning it.** Had KO/PEP cleared +0.5 I was committed to concluding the half-life
+criterion was miscalibrated; it did not, so the criterion stands.
+
+### Separation held
+
+KO/PEP has its own lock, its own `is_freeze_kopep`, its own `oos_unlock_kopep` and its
+own eighteen trials under `IS_KOPEP`. The INTC/AMD access count is **unchanged at three**
+and its Deflated Sharpe still discounts **18, not 36**. A different pair is a different
+hypothesis, and nothing in this section could have been selected as the INTC/AMD result,
+which was frozen at 10:17:50 before any of it existed.
+
+The KO/PEP rows were deleted once and the pipeline re-run after a cosmetic label fix, so
+the count reads 18 rather than 36 for 18 distinct configurations. Logged as
+`kopep_registry_clean`, on the same reasoning as the 10:17 registry reset.
+
+---
+
 ## 17. What I would do with more time
 
 1. **Pre-register the regime filter and test it on fresh data.** Phase 3 found a strong,

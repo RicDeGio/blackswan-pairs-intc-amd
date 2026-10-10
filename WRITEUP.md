@@ -1,9 +1,10 @@
 # INTC / AMD — what I did, and what it showed
 
-**Phases 1–5 complete, plus three extensions: costs and walk-forward, a KO/PEP method
-control, and a Kalman filter.** 19 backtests drove the result — the 18 configurations
-declared before a price was loaded, and one out-of-sample confirmation run. Every run in
-the project is a row in `outputs/experiments.sqlite`.
+**Phases 1–5 complete, plus three extensions: costs and walk-forward, a Kalman filter,
+and KO/PEP run as a method control and then through the full pipeline.** 19 backtests
+drove the result — the 18 configurations declared before a price was loaded, and one
+out-of-sample confirmation run. Every run in the project is a row in
+`outputs/experiments.sqlite`.
 
 ## Result
 
@@ -32,10 +33,12 @@ Four things I would have missed by stopping at the headline number:
 - **No point on the parameter surface could have been chosen well.** Across 609 fine-grid
   settings the in-sample and out-of-sample Sharpe surfaces correlate **−0.220**, and the
   in-sample Sharpe halves within *one* grid step of the chosen point.
-- **The instrument is not the problem.** Identical code on KO/PEP gives R² 0.972 vs
-  0.070, half-life 380 days vs 14,277, 113 mean crossings vs 5. The negative result is a
-  property of INTC/AMD. Though even KO/PEP does not clear a 5% stationarity test over 35
-  years — it is the pair that works *better*, not the pair that works.
+- **The instrument is not the problem, and the better pair failed harder.** Identical
+  code on KO/PEP gives R² 0.972 vs 0.070 and 113 mean crossings vs 5, so the negative
+  result is a property of INTC/AMD. But given the full pipeline, KO/PEP returns
+  **+543% in-sample at Sharpe +0.69 with 18 of 18 configurations positive**, and then
+  **−24.9% out-of-sample at Sharpe −0.43** — worse than the pair that never looked
+  convincing. *A reviewer shown only the in-sample panel would fund it.*
 
 ## Method choices
 
@@ -51,12 +54,20 @@ the bootstrap destroys cointegration and keeps the rest, yielding a p-value.
 **Extensions, chosen to test claims this study had already made on weaker evidence.**
 The walk-forward refuted the out-of-sample script's own untested assertion that a
 walk-forward would have caught the failure in 1995 (it adapts rather than dying; the stop
-year is 2025). KO/PEP resolved whether the pipeline finds anything anywhere. The Kalman
-filter asked the adaptation question a third time, at daily frequency: in-sample +0.038
-against static +0.140, out-of-sample +0.190 against −0.018 — two samples disagreeing
-about the sign, which is what noise looks like. **Not run: a basket of 3+ assets.** Time
-was available; widening a spread presumes a two-asset spread worth widening, and ADF
-p = 0.944 says there is none.
+year is 2025). The Kalman filter asked the adaptation question a third time, at daily
+frequency: in-sample +0.038 against static +0.140, out-of-sample +0.190 against −0.018 —
+two samples disagreeing about the sign, which is what noise looks like.
+
+**KO/PEP was run past a gate that said no, and that is recorded as an override.** I
+pre-registered that no backtest would follow unless ADF p < 0.05 *and* half-life < 252
+days; it got 0.2108 and 380 days. Running it anyway, at the user's direction, changed the
+question from *is KO/PEP profitable* to *was my gate's logic right*. The prediction held
+2 of 2 and the gate stands: a 380-day half-life cannot be harvested by a 60-to-250-day
+z-score, because the signal enters and exits several times inside one reversion. Refusing
+to backtest was the correct call; overriding it confirmed the call.
+
+**Not run: a basket of 3+ assets.** Time was available; widening a spread presumes a
+two-asset spread worth widening, and ADF p = 0.944 says there is none.
 
 ## Honesty notes
 
@@ -73,15 +84,17 @@ a crash, six KALMAN rows for two configurations. The lock is a speed bump, not a
 **Trial accounting.** The INTC/AMD Deflated Sharpe discounts **18** trials and is not
 recomputed against the KO/PEP or Kalman runs: those are different hypotheses, and neither
 could have been selected as the reported result, which was frozen at 10:17:50 and run
-out-of-sample at 11:13:12, before either existed.
+out-of-sample at 11:13:12, before either existed. KO/PEP has its own lock, freeze, unlock
+and 18 trials; the study pair's access count stays at three.
 
 ## With more time
 
 Pre-register the Phase 3 regime filter — the one promising finding, a +0.768 Sharpe gap
-positive in 4 of 4 decades — and test it on a period nobody has looked at. Give KO/PEP
-the full pipeline rather than the diagnostic, now that the control shows it is the only
-candidate worth it. Use Engle-Granger critical values, since β was fitted on the data its
-residual is tested on. Add a borrow fee: every net figure here is optimistic.
+positive in 4 of 4 decades — and test it on a period nobody has looked at. Find out
+whether KO/PEP's out-of-sample collapse is the relationship breaking or the half-life
+lengthening past what a z-score can hold, which the diagnostic cannot distinguish. Use
+Engle-Granger critical values, since β was fitted on the data its residual is tested on.
+Add a borrow fee: every net figure here is optimistic.
 
 ---
 

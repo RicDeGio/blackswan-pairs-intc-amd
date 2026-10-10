@@ -1,34 +1,62 @@
-# bsq-hackathon
+# INTC / AMD — BlackSwanQuants take-home
 
-A small quantitative research toolkit built for a 7-hour hackathon: load data,
-build weights, backtest honestly, validate out-of-sample, and produce the
-figures and tables that go into the report.
+A one-day pairs study on Intel and AMD. The short version is in
+**[WRITEUP.md](WRITEUP.md)**; everything below is how to find and re-run it.
 
-The design goal is that **the rigorous thing is the easy thing** - no look-ahead
-by default, costs charged on turnover, walk-forward validation one call away,
-and selection bias quantified rather than ignored.
+**Headline:** there is no tradeable spread in this pair. Out-of-sample net Sharpe
+−0.0175 against +0.1402 in-sample, a bootstrap null p-value of 0.708, and an
+in-sample/out-of-sample parameter-surface correlation of −0.220.
 
 ---
 
-## Quick start
+## Start here
+
+| Read | For |
+|---|---|
+| **[WRITEUP.md](WRITEUP.md)** | half a page: what was done, what it showed, method choices |
+| **[PREREGISTRATION.md](PREREGISTRATION.md)** | every decision, each timestamped *before* the matching computation |
+| **[FINDINGS.md](FINDINGS.md)** | the long version, phase by phase, including deviations and the prediction record |
+| **[AI_USAGE.md](AI_USAGE.md)** | how the AI assistant was used, checked and corrected |
+
+---
+
+## Run it
 
 ```bash
-.\.venv\Scripts\Activate.ps1
-python scripts/smoke_test.py          # 90 assertions, should print ALL CHECKS PASSED
-jupyter lab
+uv sync
+.venv/Scripts/python.exe scripts/fetch_pair.py     # once: downloads 1980-today
 ```
 
-```python
-from bsq import *
+Then, in order. Each script is standalone, prints its own numbers, and writes its
+figures and tables:
 
-prices = load_prices(["SPY", "QQQ", "TLT", "GLD"], start="2010-01-01")
-signal = prices.pct_change(120)
-weights = cross_sectional_weights(signal, n_long=2, n_short=2)
+| # | Script | Phase | Produces |
+|---|---|---|---|
+| 0 | `scripts/fetch_pair.py` | data | `data/raw/pair_INTC_AMD*.pkl` |
+| 0 | `scripts/data_quality.py` | data | `data_quality.md` — 21 integrity checks |
+| 1 | `scripts/phase1_eda.py` | prices, ratio, correlation | `phase1_overview.*` |
+| 2a | `scripts/phase2_spread.py` | hedge ratio, ADF, half-life | `phase2_spread.*` |
+| 2b | `scripts/phase2_grid.py` | **the 18 declared configurations**, then freeze | `phase2_sensitivity.*`, `phase2_grid.md` |
+| 5 | `scripts/phase5_bootstrap.py` | bootstrap null — runs *before* the unlock | `phase5_null.*` |
+| 2c | `scripts/phase2_oos.py` | **unlocks out-of-sample**, runs the frozen config once | `phase2_oos.*` |
+| 3 | `scripts/phase3_stability.py` | rolling β, rolling ADF, regimes | `phase3_stability.*` |
+| 4 | `scripts/phase4_short_interest.py` | short interest — needs the unlock | `phase4_*.{html,png}` |
+| — | `scripts/phase2_sensitivity.py` | fine parameter sensitivity, post-freeze | `phase2_sensitivity_fine.*` |
+| — | `scripts/ext_walkforward.py` | extension: rolling walk-forward | `ext_walkforward.*` |
 
-res = run_backtest(weights, prices=prices, cost_bps=5, rebalance="ME")
-print_report(res, "Cross-sectional momentum",
-             benchmark=buy_and_hold(prices[["SPY"]]))
-tearsheet(res, title="Cross-sectional momentum", save="momentum")
+**The order is not the brief's order, deliberately.** Phase 5 runs before the unlock
+because the bootstrap only needs in-sample returns and settles one pre-registered
+condition without spending the unlock. Phase 4 runs after it because the short-interest
+source covers a rolling twelve months that falls entirely inside the withheld period —
+running it earlier would have been a back-door look. Both moves are recorded in
+`PREREGISTRATION.md` with the reasoning.
+
+`phase2_grid.py` refuses to run if the registry already holds trials; delete
+`outputs/experiments.sqlite` to start a clean record.
+
+```bash
+.venv/Scripts/python.exe -m pytest tests/ -q    # 56 tests
+.venv/Scripts/python.exe -m ruff check .
 ```
 
 ---
@@ -36,80 +64,90 @@ tearsheet(res, title="Cross-sectional momentum", save="momentum")
 ## Layout
 
 ```
+PREREGISTRATION.md    decisions, fixed in advance, append-only amendments
+WRITEUP.md            the half page
+FINDINGS.md           the long version
+AI_USAGE.md           AI disclosure
+
 bsq/
-  config.py     paths, annualisation factors, defaults
-  data.py       parquet/pickle cache, loaders, FRED macro, index membership
-  metrics.py    Sharpe, Sortino, drawdown, PSR, Deflated Sharpe, full summary
-  backtest.py   vectorised engine: lag, costs, turnover, vol targeting, caps
-  validate.py   walk-forward, purged k-fold, parameter sweeps, bootstrap
-  plots.py      tearsheet and individual panels, house style
-  report.py     formatted tables, markdown export, validation report
-scripts/
-  download_data.py   fill the offline cache
-  smoke_test.py      end-to-end verification
-data/raw/       cached price and macro data
-outputs/        figures and tables
+  pairs.py            pair loading, the in-sample/out-of-sample split, the LOCK
+  spread.py           hedge ratio, spread, ADF, half-life, z-score, positions, weights
+  simulate.py         joint block bootstrap used as a null generator
+  shortinterest.py    Nasdaq short-interest client, publication lag, power calculation
+  registry.py         append-only SQLite experiment log
+  figures.py          Plotly house style, one validated palette
+  backtest.py         vectorised engine: lag=1, costs on turnover   <- pre-existing
+  metrics.py          Sharpe, PSR, Deflated Sharpe, drawdowns       <- pre-existing
+  validate.py         walk-forward splits, sweeps, bootstrap        <- pre-existing
+  data.py, plots.py, report.py, config.py                           <- pre-existing
+
+scripts/              one per phase, in the table above
+tests/                56 tests
+outputs/
+  figures/            11 figures, HTML (interactive) + PNG
+  tables/             10 markdown tables, with CSVs beside them
+  experiments.sqlite  THE AUDIT TRAIL - see below
+  _prior_toolkit/     outputs of the pre-existing toolkit's smoke test, kept not deleted
+data/raw/             pickled checkpoints (gitignored, regenerable)
 ```
 
----
-
-## What the engine guarantees
-
-| Concern | How it is handled |
-|---|---|
-| Look-ahead bias | `weights.shift(lag)`, `lag=1` by default: a weight decided at *t* earns the return of *t+1*. The smoke test asserts that a deliberately leaking signal produces an absurd Sharpe, so the detector itself is tested. |
-| Transaction costs | `cost = turnover * cost_bps / 10000`, charged every period. Gross and net are both reported. |
-| Volatility targeting | Scaling factor built from returns up to *t-1* only. |
-| Leverage | Hard cap on gross exposure after scaling. |
-| Annualisation | `periods_per_year("1h")` and an explicit `periods=` argument everywhere. |
-| Overfitting | `param_sweep` exposes the whole grid; `deflated_sharpe(r, n_trials)` discounts the Sharpe by how many configurations were tried. |
-| Validation | `walk_forward_optimize` selects parameters in-sample and measures out-of-sample, then stitches an honest OOS curve. |
-| Label leakage in ML | `purged_kfold_splits` with purging and embargo. |
-| Statistical significance | `block_bootstrap_sharpe` for a confidence interval, `sharpe_pvalue` for a sign-randomisation test. |
+The modules marked *pre-existing* are a generic cross-sectional toolkit built in an
+earlier session, before this task was known. Nothing in it was written for pairs trading;
+`pairs.py`, `spread.py`, `simulate.py`, `shortinterest.py`, `registry.py` and
+`figures.py` are this project. The pre-existing modules are held to a looser lint
+standard, and `pyproject.toml` says which and why.
 
 ---
 
-## Metrics reported
+## The audit trail
 
-Total return, CAGR, annualised volatility, Sharpe, Sortino, max drawdown and its
-duration, Calmar, hit rate, profit factor, expectancy, skew, excess kurtosis,
-VaR and CVaR at 95%, tail ratio, annualised turnover, **Probabilistic Sharpe
-Ratio** and **Deflated Sharpe Ratio**.
-
-The last two answer the question a backtest Sharpe cannot: given the length of
-the track record, its skew and fat tails, and the number of configurations
-tried, how likely is it that the true Sharpe is above zero?
-
----
-
-## Data cache
-
-`python scripts/download_data.py` fills `data/raw/` with daily OHLCV from 2005
-for roughly 90 ETFs, indices, sector and factor funds, FX, crypto and futures,
-plus S&P 500 and Nasdaq-100 members, two years of hourly bars, recent 5-minute
-bars, and about 29 FRED macro series. Re-running is incremental.
-
-```python
-print(cache_status())        # what is on disk
-available_tickers()          # which symbols
-```
-
-Loading never needs the network once the cache is warm.
-
----
-
-## Environment notes
-
-Python 3.12.10 in `.venv`, managed with `uv`. Two constraints on this machine:
-
-- **pandas is pinned below 3.0** for library compatibility.
-- Windows **Smart App Control** blocks unsigned native extensions, so `pyarrow`
-  and `lightgbm` cannot load. The cache therefore uses pickle (pure Python, and
-  ~150x faster than the fastparquet fallback), and gradient boosting uses
-  `xgboost` or `sklearn.ensemble.HistGradientBoosting*`.
-
-Install anything else into the existing environment with:
+`outputs/experiments.sqlite` is the point of the whole structure. Open it with no setup:
 
 ```bash
-uv pip install --python .venv\Scripts\python.exe PACKAGE
+sqlite3 outputs/experiments.sqlite "select sample, count(*) from trials group by sample"
+sqlite3 outputs/experiments.sqlite "select ts_utc, kind from events order by id"
 ```
+
+It holds **19 trials** — the 18 declared configurations, all in-sample, plus one
+out-of-sample confirmation run — and an event log of every irreversible step:
+
+```
+08:17:27 UTC  registry_reset          reset once after a crash, with the reason
+08:17:38 UTC  data_quality_scan       integrity checks, no performance statistic
+08:17:50 UTC  is_freeze               entry 1.5 / exit 0.5 / window 60, beta 0.693889
+11:13:12 UTC  oos_unlock              first contact with the withheld period
+11:15:11 UTC  oos_unlock              re-run, no parameter changed
+12:10-12:16   sensitivity_scan        1,218 post-freeze runs, not selection trials
+12:27-12:28   walkforward_extension   29 folds
+12:29:02 UTC  oos_unlock              re-run to correct a claim, no parameter changed
+```
+
+**The freeze precedes the first unlock by three hours.** That is the claim the whole
+design exists to make checkable, and it is checkable by anyone with the file rather than
+asserted in prose.
+
+`pairs.out_of_sample()` raises `OutOfSampleLockedError` unless unlocked explicitly with a
+stated reason, and every unlock appends a row. It is a speed bump rather than a sandbox —
+`load_pair()` returns the full history and only the out-of-sample slice is guarded — so
+what it provides is evidence, not proof. `FINDINGS.md §16` says so plainly, along with
+the three other deviations from the declared plan.
+
+---
+
+## Data
+
+Daily close from Yahoo Finance via `yfinance`, adjusted for splits **and dividends** —
+INTC paid a dividend for most of the sample and AMD never has, so on unadjusted prices
+the hedge ratio would absorb a cash flow instead of a price relationship.
+
+**11,737 observations, 1980-03-17 to 2026-10-09**, no missing day on either leg. The
+pre-registered split at 2015-01-01 lands at 74.8% / 25.2%.
+
+21 integrity checks pass. Two first-pass flags were investigated rather than waved
+through — AMD's −32.4% day in October 2002 is the Q3 profit warning, not an unadjusted
+3:2 split, and the 45 unchanged-close days are pre-decimalisation fractional pricing.
+Cross-checked against a separately downloaded cache: 5,477 overlapping days, maximum
+relative difference 0.000%.
+
+Short interest from `api.nasdaq.com/api/quote/<TICKER>/short-interest`, 24 fortnightly
+settlements per leg, checkpointed because the endpoint's window rolls.

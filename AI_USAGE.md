@@ -3,14 +3,66 @@
 Written live, one entry per work block, not reconstructed at the end of the day.
 Timestamps are CEST. The assistant was Claude Opus (Claude Code, desktop app).
 
-Supporting files the assistant produced that did **not** end up in the pipeline are
-kept as-is in `ai_artifacts/` rather than deleted.
+**On supporting files.** There is no side folder of discarded AI output, because nothing
+was discarded. Essentially every file in this repository was written by the assistant
+under my direction, and the **git history is the complete record** â€” twenty-two commits
+including the versions that were wrong and the commits that corrected them. That is a
+stronger disclosure than a folder of leftovers: `git log -p` shows the log-axis bug that
+stretched a chart to 1e84, the pandas upgrade that broke the environment, the untested
+walk-forward claim and its retraction. The only exception is
+`outputs/_prior_toolkit/`, which holds smoke-test output from a generic toolkit the
+assistant and I built in an earlier session, before this task was known; it is kept
+rather than deleted and is not part of any phase.
 
 ---
 
-## Summary paragraph
+## Summary
 
-*(written at the end of the day â€” placeholder, do not submit as-is)*
+I used Claude Opus as a pair, not as a code generator. I set every decision that could
+bias a result â€” the pair, the split date, the eighteen-configuration grid, the selection
+rule, the regime definition, the four short-interest tests â€” and wrote each of them into
+`PREREGISTRATION.md` before the matching computation. The assistant implemented, and
+argued back on method where it had a case.
+
+**What it contributed that I kept.** The strongest was its argument for framing the
+Phase 5 bootstrap as a null-hypothesis test rather than a robustness check: an
+Ornstein-Uhlenbeck process calibrated on the historical spread assumes the mean reversion
+under test, while a joint block bootstrap destroys long-run cointegration and keeps
+everything else, so it yields a p-value. Its second good call was to mirror the *whole
+selection procedure* on each synthetic path rather than only the frozen configuration â€”
+comparing a hand-picked winner against a null that was not allowed to pick a winner is
+exactly the comparison that makes overfitted strategies look significant. That test is
+what settled condition (3).
+
+**What I caught that it missed.** The one that mattered: it had sequenced Phase 4 before
+the out-of-sample unlock, following the brief's numbering. The Nasdaq short-interest
+window is a rolling twelve months that sits entirely inside the withheld period, so
+analysing it first would have been a back-door look while the registry still read zero
+unlocks. The lock stops you calling the locked function; it does not stop you reaching
+the same data through another source. I also stopped it from running the data-quality
+audit through the locked loader, which would have spent the unlock on a mechanical check,
+and caught its tests writing fake `oos_unlock` rows into the real registry â€” the one file
+whose entire purpose is to be trustworthy.
+
+**Where it was wrong.** Three times on chart-library edge cases that only surfaced on
+rendering, including one that silently flattened a price chart; once on an environment
+upgrade that broke a working install; and once on substance â€” it asserted in the
+out-of-sample report that a walk-forward would have rejected the signal in 1995. That was
+a guess. I had it run the walk-forward, which refuted it (the stop year is 2025), and the
+correction is in the script that made the claim rather than quietly dropped.
+
+**What I verified by hand.** RÂ² = 0.0699 re-derived independently from
+corr(log INTC, log AMD) = 0.2645 rather than taken from the regression output; the pair
+checkpoint cross-checked against a separately downloaded cache (5,477 overlapping days,
+maximum relative difference 0.000%); the AMD October 2002 crash confirmed as a profit
+warning rather than an unadjusted split; the unchanged-close days quantified as a
+pre-decimalisation artefact rather than argued about. When the bootstrap null came back
+centred at +0.10 instead of zero and the first write-up merely reported the number, I
+sent it back to find the mechanism â€” the spread's âˆ’0.031 daily autocorrelation â€” which
+turned out to be the sharpest finding in that phase.
+
+The running log below was written as the day went, one entry per block, not reconstructed
+at the end.
 
 ---
 
@@ -92,10 +144,10 @@ out-of-sample slices partition the sample exactly.
 **Lesson carried forward.** Every figure gets rendered and looked at before it counts as
 done. The palette validator passes on colour and says nothing about geometry.
 
-### 10:00–10:25 — Data quality audit (my call, not its idea)
+### 10:00-10:25 - Data quality audit (my call, not its idea)
 
 **Why.** It had started Phase 2 straight after the EDA. I stopped it and asked for a
-proper data integrity audit first — gaps, duplicates, nonsensical values — because every
+proper data integrity audit first - gaps, duplicates, nonsensical values - because every
 number in Phases 2 to 5 rests on these 11,737 rows and I did not want to find a defect
 in the out-of-sample years after unlocking.
 
@@ -113,9 +165,9 @@ than waved through:
   positive. An exact 3:2 is 0.6667, so the observed value is 1.4% off, and a split
   produces a one-day step followed by normal behaviour, whereas AMD kept falling (-3.3%,
   -8.8%) over the following sessions. It is the Q3 2002 profit warning. The detector's
-  ±2% tolerance was too loose for an exact corporate action; tightened to ±0.3%.
+  +/-2% tolerance was too loose for an exact corporate action; tightened to +/-0.3%.
 - *45 days where both legs closed exactly unchanged.* Real, and not a defect: 34 fall in
-  the 1980s, 8 in the 1990s, 3 after 2000 — the signature of fractional pricing before
+  the 1980s, 8 in the 1990s, 3 after 2000 - the signature of fractional pricing before
   decimalisation in 2001. I asked for this to be quantified rather than argued: the
   smallest price step in the 1980s is 0.21% of the mean price for INTC against a 2.86%
   daily standard deviation, a ratio of 1:14, so quantisation cannot drive a z-score
@@ -129,7 +181,7 @@ it rules out corruption on either download. Also confirmed the only multi-week g
 
 Final state: 21 checks, 0 flagged.
 
-### 10:35–10:40 — I reordered the phases, and caught a leak it had missed
+### 10:35-10:40 - I reordered the phases, and caught a leak it had missed
 
 **What I changed.** It was about to unlock the out-of-sample period and then do Phases 4
 and 5. I reordered both:
@@ -138,7 +190,7 @@ and 5. I reordered both:
   it needs nothing withheld and settles pre-registered condition (3) without spending the
   unlock. It had sequenced it after purely because the brief numbers it fifth.
 - **Phase 4 after the unlock.** This is the one that matters. The Nasdaq short-interest
-  source covers a rolling twelve months — roughly October 2025 to September 2026 — which
+  source covers a rolling twelve months - roughly October 2025 to September 2026 - which
   sits *entirely inside* the out-of-sample window. Analysing short interest against the
   spread requires computing the spread over that period, so doing Phase 4 before the
   unlock would have been a back-door look at the withheld data while the registry still
@@ -154,7 +206,7 @@ satisfied myself about the difference between correlation and cointegration: the
 co-move over short horizons (rolling R-squared reaches 0.95) while having no stable
 long-run level relationship, which is the textbook spurious-level-regression setup.
 
-### 10:40–12:40 — Phase 5
+### 10:40-12:40 - Phase 5
 
 **A design decision it argued for and I accepted.** It proposed two bootstrap tests
 rather than one: the frozen configuration alone, and the entire procedure mirrored on
@@ -183,10 +235,66 @@ reverts day to day and wanders decade to decade. Ten-day blocks preserve the fir
 destroy the second. That is the sharpest result in the phase and it was not in the
 output until I pushed for it.
 
----
+### 12:45-13:20 - The out-of-sample run
 
-> **Note to self, not for the reviewer:** this section is the one the brief singles out
-> ("what you checked yourself, and where you overrode or corrected it"). Entries here
-> have to be real. When the assistant gets something wrong today â€” a sign error, a
-> misread of the brief, a default I disagree with â€” write it down *at that moment*,
-> including what the wrong version was. Delete this note before submitting.
+**A guard of its own design that fired on it.** Its script asserted exactly one
+`oos_unlock` event. Re-running it to add a decade table tripped that assert, which is the
+guard working. It then proposed suppressing the second unlock; I rejected that. A re-run
+cannot un-see the data, and hiding an access from the file whose job is to record
+accesses defeats the file. It rewrote the check to assert the thing that actually matters
+â€” that the **first** unlock came after the freeze, which it did by three hours â€” and to
+log re-runs explicitly. The period ended up accessed three times, all recorded.
+
+**What I noticed in the figure that the numbers hid.** The in-sample equity curve rises
+to 6.4x by 1990 and then grinds down for twenty-five years. The aggregate +0.1402 Sharpe
+said nothing about that. I asked for the decade decomposition: 1980-89 Sharpe +1.190,
+1990-2014 Sharpe -0.201 at -77.7%. The signal had already failed for a quarter-century
+*inside* the training period. That reframed the whole conclusion from "it broke
+out-of-sample" to "the single-split design could never have shown this", and it came from
+looking at a picture, not from a table.
+
+### 13:30-13:40 - Phase 4
+
+**What I insisted on before any number.** With 24 fortnightly observations and a dozen
+defensible pairings, something was going to clear p<0.05 by chance. I had the four tests
+and the Bonferroni threshold written into the pre-registration first, and the power
+calculation stated *before* looking: at n=23 the smallest resolvable correlation is 0.404.
+That sentence had to be fixed in advance precisely so it could not be softened afterwards.
+
+**Where I corrected its alignment.** Its first draft of the tradeable test aligned short
+interest on the settlement date. Short interest is published about eight business days
+after it settles â€” more than half a fortnight on this series â€” so that would have been
+look-ahead, and it would have reported r = +0.454 as a tradeable signal. Aligned properly
+on the publication date the association falls to +0.263 and loses significance, which is
+the actual finding: short sellers respond to a dislocation rather than anticipate it.
+
+### 13:50-14:30 - Sensitivity and the walk-forward extension
+
+**My call, prompted by re-reading the brief.** I had it audit our work against the brief
+line by line rather than trust either of our memories. That surfaced the real gap: the
+third validation bullet asks about *small* parameter changes, and our declared grid
+stepped 0.5 in entry and 60/120/250 in window. The fine 609-cell scan came out of that
+audit, and produced the clearest number in the project â€” an in-sample/out-of-sample
+surface correlation of -0.220, meaning no point on that surface could have been chosen
+well.
+
+**Where it overstated and I made it hedge.** Its first reading of that -0.220 was that
+the parameters "carried some information". That is wrong twice over: a negative
+correlation is not useful information in the ordinary sense, and the 609 cells are not
+independent â€” neighbouring configurations share most of their trades, so the effective
+sample is far below 609 and the standard error far larger. It now says "no usable
+relationship" and states the dependence caveat.
+
+**A failure mode I made it fix properly.** A transient export failure silently shipped a
+figure as HTML with no PNG, swallowed at debug level. A missing figure in a deliverable
+is worse than a noisy build, so `figures.save()` now retries once and warns loudly. In
+the same spirit, after the third Plotly axis-reference crash I made it stop patching
+inline and write a named helper with regression tests.
+
+### 14:40-15:00 - Deliverables
+
+Writeup, README and this disclosure. I kept the writeup to half a page as the brief asks;
+the detail lives in `FINDINGS.md`, which was also written as the day went rather than
+assembled at the end. I had it move the earlier toolkit's smoke-test output into
+`outputs/_prior_toolkit/` so a reader opening `outputs/figures/` sees only this project's
+phases, and say in the README which modules predate the task.

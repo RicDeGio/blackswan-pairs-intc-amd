@@ -71,7 +71,7 @@ def test_relative_uses_only_common_dates(frame: pd.DataFrame) -> None:
 def test_disjoint_dates_raise(frame: pd.DataFrame) -> None:
     """No overlap is an error, not an empty series nobody notices."""
     other = frame.copy()
-    other.index = other.index + pd.Timedelta(days=1000)
+    other.index = other.index + np.timedelta64(1000, "D")
     with pytest.raises(ShortInterestError, match="no settlement dates"):
         si.relative_short_interest(frame, other)
 

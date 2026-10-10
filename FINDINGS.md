@@ -4,7 +4,8 @@ Running record of what was done and what it showed, written as the work happens.
 This is the raw material the half-page writeup gets cut down from; it is not the
 writeup itself.
 
-Clock started 2026-10-10 09:00 CEST. Status below as of **10:35, 1h35 elapsed**.
+Clock started 2026-10-10 09:00 CEST. Sections 1–9 were written at **10:35**; sections 10
+onward were added as the work happened. Final state **14:40, 5h40 elapsed**.
 
 ---
 
@@ -284,11 +285,237 @@ its specification, and the time to notice a weak one is when it passes.**
 
 ---
 
-## 10. Still open
+## 10. Phase 5 — the procedure against its own null
 
-1. The out-of-sample run — one configuration, once. Not yet unlocked.
-2. Phase 4, short interest for both legs (Nasdaq endpoint confirmed working, 24
-   fortnightly observations each).
-3. Phase 5, joint block bootstrap as a null-hypothesis test: 1,000 paths, block length
-   10, giving an empirical p-value for the realised Sharpe.
-4. The writeup and the AI usage disclosure.
+Run **before** the unlock: the bootstrap resamples in-sample returns only, so it settles
+condition (3) without touching the withheld period. Reordering credit to the user, who
+also caught that Phase 4 had to move *after* the unlock (section 12).
+
+1,000 joint block-bootstrap paths, 10-day blocks, seed 20261010. **608 usable; 392
+skipped because the procedure could not fit a positive beta on them at all.**
+
+| | Test A: frozen config | Test B: whole procedure |
+|---|---|---|
+| Null median Sharpe | +0.1016 | **+0.2228** |
+| 95th percentile | +0.3688 | +0.4557 |
+| Realised | +0.1402 | +0.1402 |
+| **p-value** | 0.4171 | **0.7077** |
+
+Test B mirrors what was actually done — re-fit beta, run all eighteen, keep the best —
+and is the one that settles condition (3). **The real data did worse than the median
+pure-noise path. 71% of noise paths beat it.**
+
+**Selecting the best of eighteen lifts the median null Sharpe from +0.1016 to +0.2228:**
+a free +0.1212 for searching harder on data with nothing in it. That is the whole
+argument for counting trials, and unlike the Deflated Sharpe it assumes no distribution.
+
+**Why the null sits above zero rather than at it.** The daily change in the spread has
+lag-1 autocorrelation **−0.0308**, while INTC and AMD individually are *positively*
+autocorrelated (+0.0152, +0.0212). The spread reverts day to day and wanders decade to
+decade; 10-day blocks keep the first and destroy the second. **Short-horizon reversion,
+not cointegration, is what the signal harvests — and the null harvests just as much.**
+This closes the loop with Phase 2b: shorter windows scored better because they harvest
+more of exactly this.
+
+---
+
+## 11. The out-of-sample run
+
+Unlocked at **11:13:12 UTC**, three hours after the freeze. One configuration, once.
+
+| | in-sample | out-of-sample |
+|---|---|---|
+| Period | 1980-03-17 → 2014-12-31 | 2015-01-02 → 2026-10-09 |
+| Days | 8,777 | 2,960 |
+| **Net Sharpe** | **+0.1402** | **−0.0175** |
+| Gross Sharpe | +0.1761 | +0.0109 |
+| Total return | +34.8% | −26.2% |
+| Max drawdown | −79.7% | −57.8% |
+| Annual turnover | 13.7× | 11.9× |
+
+**Condition (1) NOT MET.** The prediction written at 09:30, before any data was loaded,
+was correct.
+
+Gross out-of-sample Sharpe is **+0.0109**. The signal has no edge at all; costs on 11.9×
+turnover are what make it negative. It is not a strategy that loses — it is a strategy
+that does not exist, and paying to trade it makes it lose. Deflated Sharpe 0.0278.
+
+### The equity curve showed what the aggregate hid
+
+| Decade | Sharpe | Total return |
+|---|---|---|
+| 1980s | **+1.190** | +505.0% |
+| 1990s | −0.218 | −50.4% |
+| 2000s | −0.134 | −38.5% |
+| 2010s | −0.259 | −42.9% |
+| 2020s | +0.079 | −5.5% |
+
+In-sample 1980–1989: Sharpe **+1.190**. In-sample 1990–2014: Sharpe **−0.201**, total
+return **−77.7%**.
+
+**The entire positive in-sample Sharpe is one decade.** The signal had already failed for
+25 years *inside* the training period. A single in-sample/out-of-sample split cannot show
+that, which makes the pre-registered design — not only the strategy — a thing that failed.
+
+---
+
+## 12. Phase 4 — short interest
+
+Run **after** the unlock, and it had to be. The Nasdaq source serves a rolling twelve
+months, which falls entirely inside the withheld period, so analysing it against the
+spread needs data that was locked until 11:13. Running it in brief order would have been
+a back-door look while the registry still read zero unlocks. **Caught by the user, not by
+me.** The lock stops you calling the locked function; it does not stop you reaching the
+same data through another source.
+
+24 fortnightly settlements per leg, 2025-10-15 → 2026-09-30, checkpointed because the
+endpoint's window rolls.
+
+| Test (all four declared at 13:20) | n | r | p |
+|---|---|---|---|
+| 1. Δ relative SI vs same-fortnight Δ spread | 23 | **+0.454** | **0.030** |
+| 2. Δ relative SI vs next fortnight, publication-lagged | 22 | +0.263 | 0.237 |
+| 3. Relative SI level vs z-score level | 24 | +0.344 | 0.100 |
+| 4. Δ combined SI vs absolute spread move | 23 | +0.223 | 0.306 |
+
+**1 of 4 clears raw p<0.05; 0 of 4 clear Bonferroni (0.0125).** Prediction held.
+
+The interesting part is the gap between 1 and 2. They measure the same relationship; 2
+only makes it tradeable, by aligning on the publication date — about eight business days
+after settlement, **more than half a fortnight** — and looking forward. The association
+falls from +0.454 to +0.263 and loses significance. **That is what it looks like when
+short sellers respond to a dislocation rather than anticipate it.** Aligning on the
+settlement date, the easy mistake, would have reported +0.454 as a signal.
+
+**Power, stated before looking.** At n=23 the smallest resolvable |r| is 0.404 and 80%
+power needs about 0.55. A null here means nothing of that size is present, never that
+nothing is present.
+
+---
+
+## 13. Parameter sensitivity — the brief's third bullet
+
+609 configurations on each period: entry 1.0–3.0 in steps of 0.1 crossed with the z-score
+window 20–300 in steps of 10, exit held at 0.5. Post-freeze, so nothing here revises
+anything; the Deflated Sharpe still discounts 18 trials.
+
+1. **22% of the 609 neighbours carry the opposite sign.**
+2. **The in-sample Sharpe halves within one grid step** — 0.1 of entry, or 10 days of
+   window. That is "a tiny change collapses the result" with a number attached.
+3. **The chosen point ranks 82 of 609**, the 87th percentile. It won the coarse eighteen
+   by construction; among its own neighbours it is ordinary.
+4. **The two surfaces correlate −0.220.**
+
+(4) is the sharpest line in the project. Settings that scored well in-sample did slightly
+*worse* out-of-sample. The cells are not independent — neighbours share most of their
+trades — so the effective sample is far below 609 and the honest reading is "no usable
+relationship" rather than "a reliable negative one". Either way:
+
+> The conclusion is not that the chosen point failed. It is that **no point on that
+> surface could have been chosen well.**
+
+The figure shows it directly: the out-of-sample panel is reddest exactly where the
+in-sample panel is bluest.
+
+---
+
+## 14. Extension — rolling walk-forward
+
+Chosen from the brief's section 6 because it tests a claim this project had already made
+on weaker evidence. Rolling 10-year train, 1-year test, 29 folds, beta and configuration
+re-chosen on every training fold by the same rule as the main study.
+
+| | |
+|---|---|
+| Stitched walk-forward Sharpe | **+0.0749** |
+| Total return | **−24.5%** |
+| Max drawdown | −64.1% |
+| Train/test fold correlation | **−0.160** |
+| Mean train → mean test Sharpe | +0.317 → +0.115, decay **−0.202** |
+| Folds with positive test Sharpe | 17 of 29 |
+| Re-fitted beta range | **0.033 to 1.505** (one fold went negative and sat out) |
+| Distinct configurations selected | **11 across 29 folds** |
+
+### It refuted my own claim, and the correction is in the deliverable
+
+In the out-of-sample script I asserted that *"a walk-forward would have rejected it in
+1995"*. That was a guess. Running it shows the trailing five-year Sharpe only turns
+negative for good in **2025**. A walk-forward re-fits beta and re-picks the configuration
+every year, so it **adapts rather than dying — it just never makes money**. The assertion
+is corrected in `scripts/phase2_oos.py` and its report rather than quietly dropped.
+
+**A positive Sharpe that still loses 24.5%.** Volatility drag — worth saying out loud,
+because a Sharpe quoted alone would have looked survivable.
+
+The lower panel of `ext_walkforward.png` is the finding: training Sharpe is a nearly flat
+line just above +0.3 at *every* point from 1990 to 2026, while the year that followed
+swings between −1.6 and +2.7. **Training always said the same reassuring thing. The
+future said anything at all.**
+
+---
+
+## 15. The prediction record
+
+Six predictions, each written before the corresponding computation.
+
+| # | Written | Outcome |
+|---|---|---|
+| 1 | 09:30 — condition (1), OOS Sharpe > 0.5, will fail | **correct** (−0.0175) |
+| 2 | 10:25 — Phase 3 regime gap small and unsigned | **wrong** (+0.768) |
+| 3 | 10:40 — bootstrap p between 0.3 and 0.6 | **wrong** (0.708) |
+| 4 | 13:20 — nothing survives Bonferroni in Phase 4 | **correct** |
+| 5 | 13:50 — chosen point ordinary, surface ρ within ±0.2 | partly (ρ = −0.220) |
+| 6 | 14:25 — walk-forward ≤ 0, stop in the early 1990s | partly (+0.075, **stop 2025**) |
+
+Two correct, two wrong, two partial. The one that mattered most — written before a single
+price was loaded — was correct. A mixed record is the only evidence that the predictions
+were genuine rather than written afterwards.
+
+---
+
+## 16. Deviations from the declared plan
+
+Recorded because a pre-registration is worth only what its deviations are worth.
+
+1. **The registry was reset once**, at 10:17, after the first grid run logged all 18
+   trials and then crashed on a wrong keyword to `psr()`. Re-running would have shown 36
+   rows for 18 distinct configurations. The reset is logged as a `registry_reset` event
+   carrying that explanation.
+2. **The out-of-sample period was accessed three times**, at 11:13:12, 11:15:11 and
+   12:29:02 UTC. The first is the real one. The other two regenerated report text after
+   adding the decade table and after correcting the walk-forward claim; no parameter
+   changed in either. All three are logged, and the first came three hours after the
+   freeze.
+3. **The sensitivity runs were logged as a summary event, not as individual rows.** The
+   13:50 amendment said they would be tagged `sample="IS_sens"` / `"OOS_sens"` in the
+   trials table. They are instead one `sensitivity_scan` event carrying the counts and
+   the reason. The intent — that a reader can separate them from the eighteen selection
+   trials — is met; the mechanism differs from what was written.
+4. **The out-of-sample lock is a speed bump, not a sandbox.** `load_pair()` returns the
+   full history; only `out_of_sample()` is guarded. Every phase in fact went through
+   `in_sample()` and the timestamps document it, but the lock protects against accident,
+   not determination. What it provides is evidence, not proof.
+
+---
+
+## 17. What I would do with more time
+
+1. **Pre-register the regime filter and test it on fresh data.** Phase 3 found a strong,
+   robust in-sample association between recent stationarity and performance (+0.768
+   Sharpe gap, positive in 4 of 4 decades, stronger when trimmed). It was not
+   pre-registered, and building it after seeing that table is the move this exercise
+   exists to catch. It is the most promising thing here, and the right way to pursue it
+   is a new pre-registration and a period nobody has looked at.
+2. **A pair where the question can be answered at all.** INTC/AMD is not cointegrated, so
+   every negative result is about this pair rather than about the method. Repeating the
+   pipeline on KO/PEP would show whether the machinery finds cointegration when it
+   exists, turning "the strategy failed" into "the strategy failed *and here is the
+   method working elsewhere*".
+3. **Engle-Granger critical values.** The ADF p-values here are optimistic, because beta
+   was estimated on the same data whose residual is tested. The correct critical values
+   are more demanding. It would not change the conclusion — 0.944 is nowhere near any
+   threshold — but the current numbers are formally wrong, and the writeup says so.
+4. **A borrow fee in the cost model.** 5 bps one-way ignores the cost of shorting, which
+   for AMD over parts of this period was material. Every net figure here is optimistic.
+5. **Fix condition (2).** Replace a sign test with a magnitude threshold — or drop it for
+   the bootstrap comparison that Phase 5 already does properly.
